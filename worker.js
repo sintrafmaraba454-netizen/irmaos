@@ -1,0 +1,37 @@
+/* Servidor das salas no Cloudflare. Cada sala é um Durable Object que repassa as mensagens
+   entre os jogadores, escolhe quem comanda o mundo e guarda o mundo salvo. */
+import { DurableObject } from 'cloudflare:workers';
+export class Sala extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.ult = 0; this.taxa = new Map(); }
+  todos() { return this.ctx.getWebSockets().map(ws => ({ ws, a: ws.deserializeAttachment() || {} })).filter(o => o.a.id && !o.a.fim); }
+  manda(ws, m) { try { ws.send(typeof m === 'string' ? m : '_|' + JSON.stringify(m)); } catch (e) { } }
+  async fetch(req) {
+    const u = new URL(req.url), id = u.searchParams.get('id') || '', novo = u.searchParams.get('novo') === '1';
+    if (req.headers.get('Upgrade') !== 'websocket' || !/^[a-z0-9]{6,12}$/.test(id)) return new Response('Use o jogo para entrar', { status: 400 });
+    const [cli, srv] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(srv);
+    let l = this.todos(); l.filter(o => o.a.id === id).forEach(o => this.sai(o.ws, o.a, true)); l = this.todos();
+    const S = await this.ctx.storage.get('S');
+    if (!l.length && !S && !novo) { this.manda(srv, { t: '_vazia' }); srv.close(1000, 'vazia'); return new Response(null, { status: 101, webSocket: cli }); }
+    if (l.length >= 8) { this.manda(srv, { t: '_cheia' }); srv.close(1000, 'cheia'); return new Response(null, { status: 101, webSocket: cli }); }
+    const dono = !l.some(o => o.a.dono); srv.serializeAttachment({ id, dono }); if (dono) this.ult = Date.now();
+    this.manda(srv, { t: '_ola', dono, quem: dono ? id : l.find(o => o.a.dono).a.id, S: dono && S ? S : null });
+    return new Response(null, { status: 101, webSocket: cli });
+  }
+  sai(ws, a, calado) {
+    ws.serializeAttachment({ ...a, fim: 1 }); try { ws.close(1000, 'saiu'); } catch (e) { } const l = this.todos();
+    if (a.dono && l.length) this.promove(l[0]); if (!calado) l.forEach(o => this.manda(o.ws, { t: '_saiu', id: a.id }));
+  }
+  promove(n) { const l = this.todos(); l.forEach(o => { const d = o.ws === n.ws; if (!!o.a.dono !== d) o.ws.serializeAttachment({ ...o.a, dono: d }); }); this.ult = Date.now(); l.forEach(o => this.manda(o.ws, { t: '_dono', id: n.a.id })); }
+  async webSocketMessage(ws, msg) {
+    if (typeof msg !== 'string' || msg.length > 900000) return; const a = ws.deserializeAttachment(); if (!a || a.fim) return;
+    const seg = Math.floor(Date.now() / 1000), t = this.taxa.get(a.id); if (!t || t.s !== seg) this.taxa.set(a.id, { s: seg, n: 1 }); else if (++t.n > 90) return;
+    if (a.dono) this.ult = Date.now(); const c = msg.indexOf('|'), para = msg.slice(0, c), corpo = msg.slice(c + 1);
+    if (para === '_') { let m; try { m = JSON.parse(corpo); } catch (e) { return; } if (m.c === 'salva' && a.dono && typeof m.S === 'string') await this.ctx.storage.put('S', m.S); if (m.c === 'semdono' && !a.dono && Date.now() - this.ult > 3500) this.promove({ ws, a }); return; }
+    const s = a.id + '|' + corpo; for (const o of this.todos()) if (o.ws !== ws && (!para || o.a.id === para)) this.manda(o.ws, s);
+  }
+  webSocketClose(ws) { const a = ws.deserializeAttachment(); if (a && !a.fim) this.sai(ws, a); }
+  webSocketError(ws) { this.webSocketClose(ws); }
+}
+export default {
+  async fetch(req, env) { const m = new URL(req.url).pathname.match(/^\/sala\/(\d{6})$/); if (!m) return env.ASSETS.fetch(req); return env.SALAS.getByName(m[1]).fetch(req); }
+};

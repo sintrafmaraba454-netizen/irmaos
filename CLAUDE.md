@@ -1,25 +1,23 @@
-# Irmãos
+# Sobreviva
 
-Jogo cooperativo de mundo aberto em pixel art, inspirado em Marabá (PA). Roda no navegador do celular, da TV e do computador.
+Jogo de sobrevivência em 3D para celular, para até 8 pessoas na mesma ilha. Construa a casa peça por peça, plante, dome e crie bichos e se defenda da onça, da raposa e dos macacos.
 
-## Colocar no ar de graça (GitHub Pages)
-1. Crie um repositório **público** e envie estes arquivos.
-2. Abra **Settings > Pages**.
-3. Em **Source**, escolha **Deploy from a branch**, depois **main** e **/ (root)**. Salve.
-4. Em alguns minutos o jogo abre em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+## Hospedagem
+Roda de graça no Cloudflare Workers. O servidor das salas é o `worker.js` (Durable Object); o jogo fica em `public/`. O nome do Worker no painel precisa ser `sobreviva`, igual ao do `wrangler.jsonc`. Cada envio para a branch `main` publica de novo. Não há etapa de build.
 
-## Jogar juntos
-Um aparelho toca em **Criar sala e jogar**. O outro toca em **Entrar com código** e digita os 6 números que aparecem no alto da tela.
+## Onde mexer
+- `public/js/config.js`: itens, custos, receitas, bichos e missões. É o melhor lugar para ajustes.
+- `public/js/mundo.js`: relevo da ilha, colisão, regras de onde construir e cálculo dos cômodos fechados.
+- `public/js/modelos.js`: modelos 3D e texturas, feitos por código.
+- `public/js/cena.js`: luz, água, terreno, telhados e câmera.
+- `public/js/jogo.js`: regras, comportamento dos bichos e mensagens entre os celulares.
+- `public/js/tela.js`: menus, toque, modo construção e carregamento.
+- `public/js/three.min.js`: biblioteca three.js 0.188.0 (não editar).
 
-## Como o código está organizado
-- `index.html`: o jogo pronto. É o único arquivo que o site precisa.
-- `src/1_arte.js`: desenhos (personagens, casas, bichos, veículos).
-- `src/2_mundo.js`: mapa, bairros, rios, NPCs, custos das construções e preços.
-- `src/3_rede.js`: ligação entre os aparelhos (MQTT público e WebRTC).
-- `src/4_jogo.js`: regras, missões, bichos, veículos e desenho da tela.
-- `src/5_tela.js`: menus, controles e sons.
-- `src/pagina.html`: estrutura e estilos.
+## Como funciona o multijogador
+Um celular da sala (o "dono") calcula o mundo e confere as ações; os outros enviam pedidos. Se ele sai, o servidor escolhe outro. O mundo é salvo no servidor e nos celulares.
 
-Depois de mudar algo em `src/`, rode `sh montar.sh` para gerar o `index.html` de novo.
+## Testar no computador
+`npm install`, depois `npm run dev`, e abra `http://localhost:8787/?pc=1` (WASD anda, espaço age, B constrói, I abre a mochila).
 
-Cuidados: o código precisa funcionar em TVs antigas. Não use sintaxe mais nova que ES2017 (`?.`, `??`, `catch` sem parâmetro) nem `gap` em flexbox. As mensagens da sala passam por servidores públicos: não envie dados pessoais.
+A versão antiga, inspirada em Marabá, está na branch `irmaos-antigo`.
