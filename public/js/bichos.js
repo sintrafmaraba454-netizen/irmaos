@@ -120,3 +120,22 @@ export function fazMao(cor, fechada, esq, braco, c = .0072) {
   const unha = (x, y, z, r, ry, rx) => m.add(esf(r, 10, 8), 'pele', '#' + new THREE.Color(...un).getHexString(), { x, y, z, sx: .35, sy: .82, sz: 1.15, ry, rx }); pts.forEach(([k, yy, r]) => { const t = k[k.length - 1], a = k[k.length - 2]; if (fechada) unha(t[0] - r * .55, yy, t[1] - r * .4, r * .78, .5, 0); else unha(t[0] + r * .52, yy, t[1] - r * .12, r * .8, -.62, 0); }); const t = p[3]; unha(t[0] - .001, t[1] + t[3] * .62, t[2] - .001, t[3] * .82, 0, 0);
   const o = m.fim(); if (esq) { const P = o.geo.attributes.position, Nn = o.geo.attributes.normal; for (let i = 0; i < P.count; i++) { P.setX(i, -P.getX(i)); Nn.setX(i, -Nn.getX(i)); } if (o.geo.index) { const x = o.geo.index.array; for (let i = 0; i < x.length; i += 3) { const q = x[i + 1]; x[i + 1] = x[i + 2]; x[i + 2] = q; } } else for (const k in o.geo.attributes) { const A = o.geo.attributes[k], s = A.itemSize, v = A.array; for (let i = 0; i < A.count; i += 3) for (let j = 0; j < s; j++) { const a = (i + 1) * s + j, b2 = (i + 2) * s + j, q = v[a]; v[a] = v[b2]; v[b2] = q; } } } return o;
 }
+
+/* ---------- braço da primeira pessoa: malha única com ossos (pulso, 4 dedos e polegar com 3 juntas cada) ---------- */
+export function maoViva(cor) {
+  const { F, pts, p } = formasMao(0, 0), b = C(cor), cl = cm(b, C('#e8a890'), .42), es = b.map(v => v * .66), un = '#' + new THREE.Color(...cm(b, C('#f6ddd0'), .55)).getHexString(), m = new Mod(1), f = (...q) => F.push([...q, 'c']);
+  f(0, 0, .005, .0255, 0, -.004, .1, .031); f(0, -.004, .1, .031, .004, -.012, .3, .045); f(.004, .004, .1, .022, .008, 0, .26, .034); f(.004, -.012, .3, .045, .004, -.014, .66, .05); pts.forEach(([k, y]) => f(.014, y * .97, -.074, .0072, .0145, y, -.086, .0068));
+  malha(m, 'pele', F, 230, .0046, { cor: (x, y, z, nx) => { let q = cm(b, cl, sm((-nx - .1) * 1.5) * .8); pts.forEach(([k, yy]) => k.forEach((j, i) => { if (i < k.length - 1) q = cm(q, i ? es : cl, Math.exp(-(((x - j[0]) ** 2 + (z - j[1]) ** 2 + (y - yy) ** 2) / (i ? .00005 : .00009))) * .5); })); return cm(q, es, sm((z - .12) * 5) * .15); } });
+  const unha = (x, y, z, r, ry) => m.add(esf(r, 12, 9), 'pele', un, { x, y, z, sx: .35, sy: .82, sz: 1.15, ry }); pts.forEach(([k, yy, r]) => { const t = k[3]; unha(t[0] + r * .52, yy, t[1] - r * .12, r * .8, -.62); }); unha(p[3][0] - .001, p[3][1] + p[3][3] * .62, p[3][2] - .001, p[3][3] * .82, 0);
+  const geo = m.fim().geo, P = geo.attributes.position, n = P.count, J = [[0, 0, .012]], S = [];
+  pts.forEach(([k, y]) => { for (let i = 0; i < 3; i++) { J.push([k[i][0], y, k[i][1]]); S.push([k[i][0], y, k[i][1], .008, k[i + 1][0], y, k[i + 1][1], .008]); } }); for (let i = 0; i < 3; i++) { J.push(p[i].slice(0, 3)); S.push([...p[i], ...p[i + 1]]); }
+  const palma = [[0, .012, 0, .02, .006, .024, -.07, .015], [0, 0, 0, .02, .008, .002, -.072, .015], [0, -.01, 0, .02, .006, -.024, -.068, .014]], si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  for (let v = 0; v < n; v++) { // osso 0: antebraço, 1: mão, 2..16: dedos e polegar
+    const x = P.getX(v), y = P.getY(v), z = P.getZ(v), a = sm((z + .012) / .05), d = [Math.min(...palma.map(q => dForma(q, x, y, z))), ...S.map(q => dForma(q, x, y, z))], mi = Math.min(...d), w = d.map((q, i) => [i + 1, Math.exp((mi - q) * 330)]).sort((q, r) => r[1] - q[1]).slice(0, 3), s = w.reduce((t, q) => t + q[1], 0);
+    si[v * 4] = 0; sw[v * 4] = a; w.forEach((q, i) => { si[v * 4 + i + 1] = q[0]; sw[v * 4 + i + 1] = q[1] / s * (1 - a); });
+  }
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); ['osc', 'jo', 'cab'].forEach(k => geo.deleteAttribute(k)); geo.clearGroups();
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62 }); mat.onBeforeCompile = MAT.pele.onBeforeCompile;
+  const braco = () => { const o = J.map(() => new THREE.Bone()), raiz = new THREE.Bone(), M = new THREE.SkinnedMesh(geo, mat); raiz.add(o[0]); o.forEach((q, i) => { const pai = !i ? null : (i - 1) % 3 ? i - 1 : 0, c = J[i], r = pai == null ? [0, 0, 0] : J[pai]; q.position.set(c[0] - r[0], c[1] - r[1], c[2] - r[2]); if (pai != null) o[pai].add(q); }); M.add(raiz); M.updateMatrixWorld(true); M.bind(new THREE.Skeleton([raiz, ...o])); M.frustumCulled = false; M.pulso = o[0]; M.d = [0, 1, 2, 3, 4].map(i => o.slice(1 + i * 3, 4 + i * 3)); return M; };
+  return { D: braco(), E: braco(), solta() { geo.dispose(); mat.dispose(); } };
+}
