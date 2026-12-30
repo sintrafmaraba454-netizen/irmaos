@@ -19,6 +19,9 @@ Roda de graça no Cloudflare Workers. O servidor das salas é o `worker.js` (Dur
 ## Como funciona o multijogador
 Um celular da sala (o "dono") calcula o mundo e confere as ações; os outros enviam pedidos. Se ele sai, o servidor escolhe outro. O mundo é salvo no servidor e nos celulares.
 
+## Modos
+`M.S.modo` é `'c'` no criativo (vale para a ilha toda; `livre()` em `jogo.js`). No criativo `inv()` devolve tudo liberado e a mochila da sobrevivência fica parada em `M.S.inv`.
+
 ## Testar no computador
 `npm install`, depois `npm run dev`, e abra `http://localhost:8787/?pc=1` (WASD anda, espaço pula, F ataca, E usa, 1 a 9 escolhe o item, B constrói, I abre a mochila).
 
