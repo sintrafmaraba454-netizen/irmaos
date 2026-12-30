@@ -2,7 +2,7 @@
    Os aparelhos se encontram por servidores públicos e gratuitos de mensagens (MQTT).
    Depois tentam uma ligação direta (WebRTC), que é mais rápida. Se não der, seguem pelo servidor público. */
 const Q = {}; location.search.slice(1).split('&').forEach(p => { const a = p.split('='); if (a[0]) Q[a[0]] = decodeURIComponent(a[1] || '1'); });
-const BROKERS = Q.broker ? [Q.broker] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS = Q.broker ? [Q.broker] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
 function utf8(s) { return new TextEncoder().encode(s); }
 class Mqtt { // cliente MQTT mínimo (só o necessário: conectar, assinar e publicar)
   constructor(url, topic, onmsg, onst) { this.u = url; this.t = topic; this.on = onmsg; this.st = onst; this.ok = false; this.w = 1500; this.open(); }
