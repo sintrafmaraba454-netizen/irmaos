@@ -12,13 +12,14 @@ Roda de graça no Cloudflare Workers. O servidor das salas é o `worker.js` (Dur
 - `public/js/bichos.js`: bichos e mãos, esculpidos como massa única, com pelo e articulações.
 - `public/js/cena.js`: luz, céu, água, terreno, telhados, câmera em primeira pessoa e de cima.
 - `public/js/jogo.js`: regras, comportamento dos bichos e mensagens entre os celulares.
-- `public/js/tela.js`: menus, toque, modo construção e carregamento.
+- `public/js/pixels.js`: ícones em pixel dos botões, corações e ferramentas.
+- `public/js/tela.js`: menus, setas e botões, barra de 9 itens, modo construção e carregamento. A tela fica sempre deitada: em pé, `cena.js` (`ajusta`) gira o `body`; use `C.ponto(toque)` para converter coordenadas.
 - `public/js/three.min.js`: biblioteca three.js 0.188.0 (não editar).
 
 ## Como funciona o multijogador
 Um celular da sala (o "dono") calcula o mundo e confere as ações; os outros enviam pedidos. Se ele sai, o servidor escolhe outro. O mundo é salvo no servidor e nos celulares.
 
 ## Testar no computador
-`npm install`, depois `npm run dev`, e abra `http://localhost:8787/?pc=1` (WASD anda, espaço age, B constrói, I abre a mochila).
+`npm install`, depois `npm run dev`, e abra `http://localhost:8787/?pc=1` (WASD anda, espaço pula, F ataca, E usa, 1 a 9 escolhe o item, B constrói, I abre a mochila).
 
 A versão antiga, inspirada em Marabá, está na branch `irmaos-antigo`.

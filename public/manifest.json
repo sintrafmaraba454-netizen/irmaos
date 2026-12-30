@@ -1,1 +1,1 @@
-{"name":"Sobreviva","short_name":"Sobreviva","start_url":"./","display":"fullscreen","background_color":"#0b1a24","theme_color":"#0d1f1c","icons":[{"src":"icone.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{"name":"Sobreviva","short_name":"Sobreviva","start_url":"./","display":"fullscreen","orientation":"landscape","background_color":"#0b1a24","theme_color":"#0d1f1c","icons":[{"src":"icone.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
