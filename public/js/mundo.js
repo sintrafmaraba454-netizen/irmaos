@@ -1,5 +1,5 @@
 /* A ilha: relevo, natureza, onde dá para andar e onde dá para construir. */
-import { W, W0, CHAO, INICIO, LAGO, MONTE, NAT, PECAS, MORROS, CURSOS, LAGOA, TOCA0 } from './config.js';
+import { W, W0, W1, MORROSC, CURSOSC, CIDADE, CHAO, INICIO, LAGO, MONTE, NAT, PECAS, MORROS, CURSOS, LAGOA, TOCA0 } from './config.js';
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 export function hash(x, y, s) { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 export function ruido(x, y, s) { const xi = Math.floor(x), yi = Math.floor(y), fx = sm(x - xi), fy = sm(y - yi), a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }
@@ -7,16 +7,25 @@ export const N = W * W, ILHOTAS = [[19, 106, 8], [110, 108, 9]];
 
 // distância até a costa: positiva em terra. V = ilha antiga, N = terra firme
 export function costaV(x, z) { const dx = x - 64, dz = z - 64, a = Math.atan2(dz, dx), R = 45 + 5 * Math.sin(a * 3 + 1) + 3 * Math.sin(a * 5 + 2.4) + (ruido(x * .16, z * .16, 3) - .5) * 5; let d = R - Math.hypot(dx, dz); for (const i of ILHOTAS) d = Math.max(d, i[2] - Math.hypot(x - i[0], z - i[1]) + (ruido(x * .3, z * .3, 5) - .5) * 3); return d; }
-export function costaN(x, z) { const n = (ruido(x * .045, z * .045, 71) - .5) * 22 + (ruido(x * .16, z * .16, 72) - .5) * 5, q = ((z - 68) / 15) ** 4, xo = 141 - 46 * Math.exp(-q) - 100 * sm((z - 158) / 45); return Math.min(x - xo + n, W - 17 - x + n * .6, z - 15 + n * .6, W - 17 - z + n * .6); }
-export const costa = (x, z) => x < 152 && z < 152 ? Math.max(costaV(x, z), costaN(x, z)) : costaN(x, z);
+export function costaN(x, z) { const n = (ruido(x * .045, z * .045, 71) - .5) * 22 + (ruido(x * .16, z * .16, 72) - .5) * 5, q = ((z - 68) / 15) ** 4, xo = 141 - 46 * Math.exp(-q) - 100 * sm((z - 158) / 45); return Math.min(x - xo + n, W1 - 17 - x + n * .6, z - 15 + n * .6, W1 - 17 - z + n * .6); }
+// C = terra da cidade, em L, separada da antiga por um canal
+const longeC = (x, z) => x < 296 && z < 296;
+export function costaC(x, z) { if (longeC(x, z)) return -99; const n = (ruido(x * .045, z * .045, 91) - .5) * 15 + (ruido(x * .16, z * .16, 92) - .5) * 4, a = Math.min(x - 341, W - 17 - x, z - 17, W - 17 - z), b = Math.min(z - 341, W - 17 - z, x - 17, W - 17 - x); return Math.max(a, b) + n; }
+const ehC = (x, z) => x > 318 || z > 318; // daqui para lá valem as regras da terra nova
+// 1 no terreno plano da cidade, 0 longe dela
+export const naCidade = (x, z, m = 14) => 1 - sm(Math.hypot(Math.max(CIDADE.x0 - x, 0, x - CIDADE.x1), Math.max(CIDADE.z0 - z, 0, z - CIDADE.z1)) / m);
+export const costa = (x, z) => x < 152 && z < 152 ? Math.max(costaV(x, z), costaN(x, z)) : Math.max(costaN(x, z), costaC(x, z));
 const mataV = (x, z) => sm((54 - z + (ruido(x * .09, z * .09, 8) - .5) * 14) / 9);
 const mataN = (x, z) => sm((ruido(x * .021, z * .021, 61) * .75 + ruido(x * .06, z * .06, 62) * .25 - .33) / .1) * (1 - Math.exp(-(((x - 122) / 26) ** 4) - ((z - 68) / 17) ** 4));
-export const mata = (x, z) => { const k = z > 150 ? 1 : sm((x - 104) / 14); return k <= 0 ? mataV(x, z) : k >= 1 ? mataN(x, z) : mix(mataV(x, z), mataN(x, z), k); };
+const mataC = (x, z) => sm((ruido(x * .021, z * .021, 61) * .7 + ruido(x * .06, z * .06, 62) * .3 - .3) / .1) * (1 - naCidade(x, z, 22));
+// onde a mata fecha: copa junta e quase sem luz
+export const fechada = (x, z) => ehC(x, z) ? sm((ruido(x * .024, z * .024, 95) - .42) / .12) * mataC(x, z) : x < 120 && z < 150 ? sm((ruido(x * .05, z * .05, 96) - .5) / .14) * mata(x, z) : sm((ruido(x * .03, z * .03, 96) - .5) / .12) * mata(x, z);
+export const mata = (x, z) => { if (ehC(x, z)) return mataC(x, z); const k = z > 150 ? 1 : sm((x - 104) / 14); return k <= 0 ? mataV(x, z) : k >= 1 ? mataN(x, z) : mix(mataV(x, z), mataN(x, z), k); };
 // rio, igarapé e lagoa: [quanto está para dentro da margem, fundo]
 export function rio(x, z) {
-  if (x < 104) return SECO; let m = -99, f = 0; const X = x + (ruido(x * .05, z * .05, 73) - .5) * 20, Z = z + (ruido(x * .05, z * .05, 74) - .5) * 20;
-  for (const c of CURSOS) for (let i = 0, n = c.p.length - 1; i < n; i++) { const [ax, az] = c.p[i], [bx, bz] = c.p[i + 1], dx = bx - ax, dz = bz - az, t = clamp(((X - ax) * dx + (Z - az) * dz) / (dx * dx + dz * dz), 0, 1), q = mix(c.a, c.b, (i + t) / n) - Math.hypot(X - ax - dx * t, Z - az - dz * t); if (q > m) { m = q; f = c.f; } }
-  const q = LAGOA.r - Math.hypot((X - LAGOA.x) * .8, Z - LAGOA.z); if (q > m) { m = q; f = LAGOA.f; } return [m, f];
+  const C = ehC(x, z), cs = C ? CURSOSC : CURSOS; if (x < 104 && !C) return SECO; let m = -99, f = 0; const X = x + (ruido(x * .05, z * .05, 73) - .5) * 20, Z = z + (ruido(x * .05, z * .05, 74) - .5) * 20;
+  for (const c of cs) for (let i = 0, n = c.p.length - 1; i < n; i++) { const [ax, az] = c.p[i], [bx, bz] = c.p[i + 1], dx = bx - ax, dz = bz - az, t = clamp(((X - ax) * dx + (Z - az) * dz) / (dx * dx + dz * dz), 0, 1), q = mix(c.a, c.b, (i + t) / n) - Math.hypot(X - ax - dx * t, Z - az - dz * t); if (q > m) { m = q; f = c.f; } }
+  if (C) return [m, f]; const q = LAGOA.r - Math.hypot((X - LAGOA.x) * .8, Z - LAGOA.z); if (q > m) { m = q; f = LAGOA.f; } return [m, f];
 }
 const SECO = [-99, 0];
 export const noMonte = (x, z) => Math.hypot(x - MONTE.x, z - MONTE.z) < 16, verdeAte = (x, z) => noMonte(x, z) ? 4 : 11; // até que altura cresce mato
@@ -26,8 +35,10 @@ function altV(x, z, d) {
   const q = 1 - Math.hypot((x - LAGO.x) / LAGO.rx, (z - LAGO.z) / LAGO.rz) + (ruido(x * .5, z * .5, 15) - .5) * .12; if (q > 0) h = mix(h, LAGO.rx > 9 ? -3.1 : -1.7, sm(q * 1.75)) + sm(q * 3) * (ruido(x * .3, z * .3, 17) - .5) * .5; return h;
 }
 function altN(x, z, d, k) { const r = rio(x, z), seco = sm((-r[0] - 2) / 11) * k, f = mataN(x, z) * sm((d - 6) / 9) * seco; let h = sm(d / 7) * CHAO + f * (Math.max(0, ruido(x * .026, z * .026, 75) - .25) * 4.6 + ruido(x * .11, z * .11, 12) * 1.1); for (const [mx, mz, mr, ma] of MORROS) { const m = 1 - Math.hypot(x - mx, z - mz) / mr; if (m > 0) h += sm(m) * ma * (.8 + ruido(x * .07, z * .07, 76) * .4) * seco; } if (r[0] > -1.4) h = mix(h, -r[1] - (ruido(x * .3, z * .3, 17) - .5) * .5, sm((r[0] + 1.4) / 4)); return h; }
+function altC(x, z, d) { const r = rio(x, z), seco = sm((-r[0] - 2) / 11), ci = naCidade(x, z), f = mataC(x, z) * sm((d - 6) / 9) * seco; let h = sm(d / 7) * CHAO + f * (Math.max(0, ruido(x * .026, z * .026, 75) - .25) * 5 + ruido(x * .11, z * .11, 12) * 1.1); for (const [mx, mz, mr, ma] of MORROSC) { const m = 1 - Math.hypot(x - mx, z - mz) / mr; if (m > 0) h += sm(m) * ma * (.8 + ruido(x * .07, z * .07, 76) * .4) * seco; } if (ci > 0) h = mix(h, CHAO, sm(ci * 1.6) * sm(d / 7)); if (r[0] > -1.4 && ci < .5) h = mix(h, -r[1] - (ruido(x * .3, z * .3, 17) - .5) * .5, sm((r[0] + 1.4) / 4)); return h; }
 function calcAlt(x, z) {
-  const v = x < 152 && z < 152 ? costaV(x, z) : -99; if (v >= 7) return altV(x, z, v); const n = costaN(x, z), d = Math.max(v, n);
+  if (!longeC(x, z)) { const c = costaC(x, z); if (c > 0 && c > costaN(x, z)) return altC(x, z, c); }
+  const v = x < 152 && z < 152 ? costaV(x, z) : -99; if (v >= 7) return altV(x, z, v); const n = costaN(x, z), d = Math.max(v, n, costaC(x, z));
   if (d < 0) return Math.max(-6.5, d * (d > -9 ? .3 : .34)) + (d < -3 ? (ruido(x * .22, z * .22, 16) - .5) * 1.1 : 0);
   const hv = v > 0 ? altV(x, z, v) : -99; return n > 0 ? Math.max(hv, altN(x, z, n, sm(-v / 9))) : hv;
 }
@@ -37,7 +48,7 @@ export const plano = (x, z) => { const i = z * G1 + x; return Math.abs(rel[i] - 
 export const relB = new Float32Array(G1 * G1), viaC = new Uint8Array(N); // relB: relevo original; viaC: 1 trilha, 2 estrada, 3 asfalto
 export const nat = new Array(N), occ = new Int32Array(N), tap = new Int32Array(N); // occ: objeto construído; tap: tapete ou enfeite baixo
 export const comodo = new Int16Array(N); export let casas = []; // cômodos fechados
-export const M = { S: null };
+export const M = { S: null }, MALHA = { fora: [], assenta: null, perto: null, limpa: null }; // estradas que já vêm no mundo (cidade.js)
 
 const doc = new Uint8Array(G1 * G1); // onde a água é doce, na terra firme
 export const doce = (x, z, f = 1.3) => Math.hypot((x - LAGO.x) / LAGO.rx, (z - LAGO.z) / LAGO.rz) < f || doc[clamp(Math.round(z), 0, W) * G1 + clamp(Math.round(x), 0, W)] > 127, docG = doc;
@@ -46,7 +57,7 @@ export const natT = [], TL = 32, NT = Math.ceil(W / TL), ladr = i => ((i / W | 0
 export function tocaLivre(S) { const t = tocas.find(t => t.id === 0); if (!t) return; const p = i => Math.hypot(i % W - t.x, (i / W | 0) - t.z) < 9; if (['piso', 'obj', 'pl', 'blo'].some(T => Object.keys(S[T]).some(i => p(+i))) || Object.keys(S.par).some(e => p(e >> 1))) tocas.desfaz(); }
 export function geraIlha() {
   nat.fill(null); natT.length = 0; for (let i = 0; i < NT * NT; i++) natT.push([]);
-  for (let z = 0; z <= W; z++) for (let x = 0; x <= W; x++) { const i = z * G1 + x; rel[i] = calcAlt(x, z); doc[i] = x > 104 ? 255 * sm((costaN(x, z) - 5) / 9) * (x < 152 && z < 152 && costaV(x, z) > -4 ? 0 : 1) : 0; }
+  for (let z = 0; z <= W; z++) for (let x = 0; x <= W; x++) { const i = z * G1 + x; rel[i] = calcAlt(x, z); doc[i] = ehC(x, z) ? 255 * sm((costaC(x, z) - 5) / 9) : x > 104 ? 255 * sm((costaN(x, z) - 5) / 9) * (x < 152 && z < 152 && costaV(x, z) > -4 ? 0 : 1) : 0; }
   for (let z = 2; z < W - 2; z++) for (let x = 2; x < W - 2; x++) {
     const i = z * W + x, dv = x < W0 && z < W0 ? costaV(x + .5, z + .5) : -9, h = alt(x + .5, z + .5); if (h < .12) continue; const r = hash(x, z, 31), q = hash(x, z, 32); let k = null;
     if (dv >= 1.2) { // ilha antiga: igual sempre foi
@@ -55,16 +66,17 @@ export function geraIlha() {
       else if (d < 7.5) { if (r < .035 && d > 3) k = 'coqueiro'; else if (r < .055) k = 'graveto'; else if (r < .072) k = 'pedrinha'; else if (r < .076) k = 'rocha'; }
       else if (f > .4) { if (r < .15 * f) k = q < .55 ? 'arvore' : 'arvore2'; else if (r < .17) k = 'acaizeiro'; else if (r < .182) k = 'bananeira'; else if (r < .26) k = 'capim'; else if (r < .275) k = 'moita'; else if (r < .285) k = 'graveto'; else if (r < .292) k = 'rocha'; }
       else k = campo(r); if (k && NAT[k].s && ini < 5) k = null;
-    } else { const d = costaN(x + .5, z + .5); if (d < 1.2) continue; const f = mataN(x, z), ag = rio(x, z)[0];
+    } else { const nv = ehC(x, z), d = nv ? costaC(x + .5, z + .5) : costaN(x + .5, z + .5); if (d < 1.2) continue; const f = nv ? mataC(x, z) : mataN(x, z), ag = rio(x, z)[0]; if (nv && naCidade(x, z, 6) > .3) { if (r < .012) nat[i] = { k: 'capim' }; continue; }
       if (d < 7.5) { if (r < .03 && d > 3) k = 'coqueiro'; else if (r < .048) k = 'graveto'; else if (r < .06) k = 'pedrinha'; else if (r < .064) k = 'rocha'; }
       else if (h > 8) k = r < .03 ? 'rocha' : r < .05 ? 'ferroN' : r < .08 ? 'arvore' : r < .2 ? 'capim' : null;
+      else if (nv && f > .6 && hash(x, z, 33) < fechada(x, z) * .13) k = q < .3 ? 'arvore' : q < .62 ? 'arvore2' : q < .7 ? 'castanheira' : q < .85 ? 'samambaia' : 'heliconia'; // mata fechada: as copas se encostam
       else if (f > .4) { // floresta amazônica: poucas árvores gigantes, muitas médias e o chão cheio de samambaia
         if (r < .0045 && ag < -5) k = 'samauma'; else if (r < .011 && ag < -3) k = 'castanheira'; else if (r < .066) k = q < .45 ? 'arvore' : 'arvore2'; else if (r < (ag > -9 ? .115 : .076)) k = 'acaizeiro'; else if (r < .125) k = ag > -9 && r > .119 ? 'bananeira' : r > .122 ? 'bananeira' : null; else if (r < .2) k = 'samambaia'; else if (r < .235) k = 'heliconia'; else if (r < .265) k = 'capim'; else if (r < .275) k = 'moita'; else if (r < .284) k = 'graveto'; else if (r < .288) k = 'rocha'; }
       else k = campo(r); }
     if (k) nat[i] = { k };
   }
   for (const c of ILHOTAS) { const i = (c[1] | 0) * W + c[0]; nat[i] = { k: 'ferroN' }; nat[i + 2] = { k: 'ferroN' }; nat[i - W * 2] = { k: 'ferroN' }; nat[i - 3] = { k: 'acaizeiro' }; nat[i + W * 3] = { k: 'coqueiro' }; }
-  fazTocas();
+  fazTocas(); if (MALHA.assenta) MALHA.assenta(rel, nat); MALHA.k = MALHA.fora.join();
   for (let i = 0; i < N; i++) if (nat[i]) { if (NAT[nat[i].k].raio > 5) for (const j of [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]) nat[j] = null; if (nat[i]) natT[ladr(i)].push(i); } for (const l of natT) for (let k = l.length - 1; k >= 0; k--) if (!nat[l[k]]) l.splice(k, 1); nat.pronta = 1; relB.set(rel);
 }
 // tocas de onça: pedras em volta de um buraco. t.r = para onde a entrada olha
@@ -72,14 +84,15 @@ export const tocas = []; const PAR = [[-1.35, -.2], [1.35, -.2], [-1.05, -1.15],
 function fazTocas() {
   tocas.length = 0; const poe = (x, z, id) => { let m = 0, n = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { m += rel[(z + b) * G1 + x + a]; n++; } m /= n; for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) { const d = Math.hypot(a, b); if (d < 5.6) { const j = (z + b) * G1 + x + a; rel[j] = mix(m, rel[j], sm((d - 3) / 2.6)); } if (d < 3.6) nat[(z + b) * W + x + a] = null; } let r = 0, md = 99; for (let k = 0; k < 8; k++) { const a = k * .785, h = Math.abs(alt(x + Math.sin(a) * 6, z + Math.cos(a) * 6) - m); if (h < md - .05) { md = h; r = a; } } tocas.push({ id, x: x + .001, z: z + .001, r }); };
   let mx = null, mn = 9; for (let b = -8; b <= 8; b++) for (let a = -8; a <= 8; a++) { const x = TOCA0[0] + a, z = TOCA0[1] + b; let s = 0; for (const [p, q] of [[-3, 0], [3, 0], [0, 3], [0, -3]]) s += Math.abs(alt(x + p, z + q) - alt(x, z)); if (costaV(x, z) > 11 && s < mn) { mn = s; mx = [x, z]; } } if (mx) { const r0 = rel.slice(), n0 = nat.slice(); poe(mx[0], mx[1], 0); tocas.desfaz = () => { for (let i = 0; i < rel.length; i++) { const x = i % G1, z = i / G1 | 0; if (Math.hypot(x - mx[0], z - mx[1]) < 7) relB[i] = r0[i]; } for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) { const i = (mx[1] + b) * W + mx[0] + a; if (n0[i] && !nat[i]) { nat[i] = n0[i]; natT[ladr(i)].push(i); } } const k = tocas.findIndex(t => t.id === 0); if (k >= 0) tocas.splice(k, 1); nat.pronta = 0; }; }
-  for (let k = 0; k < 400 && tocas.length < 9; k++) { const x = 20 + hash(k, 1, 301) * (W - 40) | 0, z = 20 + hash(k, 2, 301) * (W - 40) | 0; if (costaN(x, z) < 14 || (x < 152 && z < 152 && costaV(x, z) > -14) || mataN(x, z) < .9 || rio(x, z)[0] > -9 || alt(x, z) > 7.5 || Math.abs(alt(x + 4, z) - alt(x - 4, z)) + Math.abs(alt(x, z + 4) - alt(x, z - 4)) > 2 || tocas.some(t => Math.hypot(t.x - x, t.z - z) < 58)) continue; poe(x, z, tocas.length); }
+  for (let k = 0; k < 400 && tocas.length < 9; k++) { const x = 20 + hash(k, 1, 301) * (W1 - 40) | 0, z = 20 + hash(k, 2, 301) * (W1 - 40) | 0; if (costaN(x, z) < 14 || (x < 152 && z < 152 && costaV(x, z) > -14) || mataN(x, z) < .9 || rio(x, z)[0] > -9 || alt(x, z) > 7.5 || Math.abs(alt(x + 4, z) - alt(x - 4, z)) + Math.abs(alt(x, z + 4) - alt(x, z - 4)) > 2 || tocas.some(t => Math.hypot(t.x - x, t.z - z) < 58)) continue; poe(x, z, tocas.length); }
+  for (let k = 0; k < 500 && tocas.length < 15; k++) { const x = 20 + hash(k, 1, 302) * (W - 40) | 0, z = 20 + hash(k, 2, 302) * (W - 40) | 0; if (!ehC(x, z) || costaC(x, z) < 14 || mataC(x, z) < .9 || rio(x, z)[0] > -9 || alt(x, z) > 7.5 || Math.abs(alt(x + 4, z) - alt(x - 4, z)) + Math.abs(alt(x, z + 4) - alt(x, z - 4)) > 2 || (MALHA.perto && MALHA.perto(x, z, 16)) || tocas.some(t => Math.hypot(t.x - x, t.z - z) < 62)) continue; poe(x, z, tocas.length); }
 }
 const bateToca = (x, z, r) => { for (const t of tocas) { const dx = x - t.x, dz = z - t.z; if (dx * dx + dz * dz > 12) continue; const c = Math.cos(t.r), s = Math.sin(t.r), X = dx * c - dz * s, Z = dx * s + dz * c; for (const p of PAR) if (Math.hypot(X - p[0], Z - p[1]) < p[2] + r) return true; } return false; };
 const campo = r => r < .013 ? 'arvore' : r < .016 ? 'bananeira' : r < .055 ? 'capim' : r < .067 ? 'moita' : r < .076 ? 'graveto' : r < .085 ? 'pedrinha' : r < .091 ? 'rocha' : null;
 // mundo salvo antes do mapa grande: cada casa ganha o número novo, sem sair do lugar
 export function migra(S) {
-  if (S.w === W) return false; const m = i => (i / W0 | 0) * W + i % W0; for (const T of ['piso', 'obj', 'pl', 'blo', 'mods']) { const a = S[T] || {}, b = S[T] = {}; for (const i in a) b[m(+i)] = a[i]; }
-  { const a = S.par || {}, b = S.par = {}; for (const e in a) b[m(e >> 1) * 2 + (e & 1)] = a[e]; } for (const k in S.bic) if (S.bic[k].ca) S.bic[k].ca = m(S.bic[k].ca); S.w = W; S.v = 2; S.mg = 1; return true;
+  if (S.w === W) return false; const w0 = S.w || W0, m = i => (i / w0 | 0) * W + i % w0; for (const T of ['piso', 'obj', 'pl', 'blo', 'mods', 'sol', 'un', 'nin']) { const a = S[T] || {}, b = S[T] = {}; for (const i in a) b[m(+i)] = a[i]; }
+  { const a = S.par || {}, b = S.par = {}; for (const e in a) b[m(e >> 1) * 2 + (e & 1)] = a[e]; } for (const k in S.bic) if (S.bic[k].ca) S.bic[k].ca = m(S.bic[k].ca); { const a = S.tr || {}, b = S.tr = {}, g = w0 + 1; for (const j in a) b[(j / g | 0) * G1 + j % g] = a[j]; } S.w = W; S.v = 2; if (w0 === W0) S.mg = 1; return true;
 }
 // depois de gerar: nada da terra nova nasce em cima do que já estava construído, e jangada não fica em terra
 export function acerta(S) { if (!S.mg) return; delete S.mg; const viz = i => { for (const j of [i, i - 1, i + 1, i - W, i + W]) if (nat[j] && costaV(j % W + .5, (j / W | 0) + .5) < 1.2) S.mods[j] = { r: 1e9 }; }; for (const T of ['piso', 'obj', 'pl', 'blo']) for (const i in S[T]) viz(+i); for (const e in S.par) viz(e >> 1); for (const k in S.jan) { const j = S.jan[k]; for (let r = 0; r < 40 && alt(j.x, j.z) > -.5; r++) for (let a = 0; a < 12; a++) { const x = j.x + Math.cos(a / 12 * 6.28) * r, z = j.z + Math.sin(a / 12 * 6.28) * r; if (x > 4 && z > 4 && alt(x, z) < -.6) { j.x = +x.toFixed(1); j.z = +z.toFixed(1); break; } } } }
@@ -91,7 +104,7 @@ export const temMato = i => { const S = M.S, h = alt(i % W + .5, (i / W | 0) + .
 export function arvoreEm(i) { const n = natEm(i), x = i % W, z = i / W | 0; if (n) return NAT[n.k].tomba ? { k: n.k, q: NAT[n.k], e: .85 + hash(x, z, 42) * .4, a: hash(x, z, 41) * 6.28, fr: !(M.S.mods[i] && M.S.mods[i].vz > M.S.t) } : null; const l = M.S.pl[i], p = l && PECAS[l.k]; if (!p || !p.arv) return null; const c = (M.S.t - l.t) / p.dur; return c < .5 ? null : { k: p.arv, q: NAT[p.arv], e: .55 + Math.min(1, c) * .45, a: hash(i, 1, 2) * 6.28, pl: 1, fr: c >= 1 && !(l.vz > M.S.t) }; }
 
 // o lago cresceu: só fica grande se não houver nada construído onde a água entraria
-export function preparaLago(S) { if (S.lg == null) { S.lg = 1; const no = i => { const x = i % W + .5, z = (i / W | 0) + .5; return Math.hypot((x - 77) / 13.5, (z - 71) / 10) < 1; }; for (const T of ['piso', 'obj', 'pl']) for (const i in S[T]) if (no(+i)) S.lg = 0; for (const e in S.par) if (no(e >> 1)) S.lg = 0; } const g = S.lg ? 12 : 7; if (LAGO.rx === g && nat.pronta) return false; if (S.lg) Object.assign(LAGO, { x: 77, z: 71, rx: 12, rz: 8.5 }); else Object.assign(LAGO, { x: 76, z: 72, rx: 7, rz: 5 }); geraIlha(); return true; }
+export function preparaLago(S) { if (S.lg == null) { S.lg = 1; const no = i => { const x = i % W + .5, z = (i / W | 0) + .5; return Math.hypot((x - 77) / 13.5, (z - 71) / 10) < 1; }; for (const T of ['piso', 'obj', 'pl']) for (const i in S[T]) if (no(+i)) S.lg = 0; for (const e in S.par) if (no(e >> 1)) S.lg = 0; } const g = S.lg ? 12 : 7; if (LAGO.rx === g && nat.pronta && MALHA.k === MALHA.fora.join()) return false; if (S.lg) Object.assign(LAGO, { x: 77, z: 71, rx: 12, rz: 8.5 }); else Object.assign(LAGO, { x: 76, z: 72, rx: 7, rz: 5 }); geraIlha(); return true; }
 
 /* ---- blocos: S.blo[coluna] = lista de [nível, tipo, giro]. Cada nível tem meio metro e o nível 0 fica no chão plano ---- */
 export const yN = n => CHAO + n * .5, coluna = i => (M.S && M.S.blo && M.S.blo[i]) || VAZIO; const VAZIO = [];
@@ -122,6 +135,8 @@ function batePonte(x, z, r, pe) { for (const p of PONTE.l) { const [q, l] = naPo
 export function raioB(ox, oy, oz, dx, dy, dz, max) { let ux = -1, un = 0, i0 = -1; for (let t = .1; t < max; t += .04) { const x = ox + dx * t, y = oy + dy * t, z = oz + dz * t; if (x < 2 || z < 2 || x > W - 2 || z > W - 2) return null; const i = (z | 0) * W + (x | 0), n = Math.floor((y - CHAO) / .5 + 1e-6), b = blocoEm(i, n); if (b) { if (!naForma(i, b, x, z, .03)) continue; if (ux < 0 || (ux === i && un === n)) { const l = Math.abs(dx) > Math.abs(dz); ux = i - (l ? Math.sign(dx) : Math.sign(dz) * W); un = n; } return { i, b, p: [ux, un], x, y, z }; } if (PONTE.l.length) { const q = tabu(x, z); if (q != null && y <= q && y > q - .5) return { i, chao: 1, ponte: 1, p: [i, n], x, y, z }; } if (y <= alt(x, z)) return { i, chao: 1, p: [i, Math.max(n, Math.ceil((alt((i % W) + .5, (i / W | 0) + .5) - CHAO) / .5 - .3))], x, y, z }; ux = i; un = n; } return null; }
 
 /* ---- bordas: e = bloco*2 + (0 lado norte, 1 lado oeste) ---- */
+// altura do pé da parede: em cima do piso ou acompanhando o chão
+export const yPar = (x, z, o) => { const S = M.S, i = z * W + x, j = o ? i - 1 : i - W; if (S.piso[i] || S.piso[j]) return CHAO + .1; return Math.min(alt(x, z), o ? alt(x, z + 1) : alt(x + 1, z)) + .02; };
 export const borda = (x, z, o) => (z * W + x) * 2 + o;
 export function refaz() { occ.fill(0); tap.fill(0); const S = M.S; for (const i in S.obj) marca(+i, S.obj[i], +i + 1); refazCasas(); }
 export function dim(o) { const p = PECAS[o.k], w = p.w || 1, h = p.h || 1; return o.r & 1 ? [h, w] : [w, h]; }
@@ -150,9 +165,9 @@ export function podePor(k, x, z, r, n) { // devolve '' se pode ou o motivo
   if (p.t === 'jangada') return alt(x + .5, z + .5) < -.35 ? '' : 'Precisa ser na água';
   if (p.t === 'bloco') { const y = yN(n), a = alt(x + .5, z + .5); if (n > 23) return 'Alto demais'; if (n < -12 || y + p.u * .5 < a + .06) return 'Dentro da terra'; if (dura(i) && y < a + 5) return 'Tire a árvore ou pedra antes'; if (S.pl[i] && y < a + 1.5) return 'Tem planta aqui'; if (occ[i] && y < a + 1.9) return 'Tem algo aqui'; for (let q = 0; q < p.u; q++) if (blocoEm(i, n + q)) return 'Já tem bloco aqui'; if (p.ponte && a > .95) return 'Ponte vai em cima da água'; if (y > a + .55 && !p.telha && !p.ponte) { let ok = S.piso[i] && n < 2; if (blocoEm(i, n - 1) || blocoEm(i, n + p.u)) ok = 1; for (const j of [i - 1, i + 1, i - W, i + W]) if (coluna(j).some(b => b[0] <= n + p.u && b[0] + PECAS[b[1]].u >= n)) ok = 1; for (const [e] of VIZ(i)) if (S.par[e] && PECAS[S.par[e].k].par && n <= 5) ok = 1; if (!ok) return 'Precisa encostar em outra peça'; } return ''; }
   const cheio = j => coluna(j).some(b => b[0] < 3 && b[0] + PECAS[b[1]].u > 0);
-  const chao = (X, Z) => p.livre ? alt(X + .5, Z + .5) > .2 && alt(X + .5, Z + .5) < 11 : plano(X, Z);
-  if (p.t === 'borda') { if (S.par[i * 2 + r % 2] && S.par[i * 2 + r % 2].k === k) return 'Já tem'; const j = r % 2 ? i - 1 : i - W; if (p.par && !S.piso[i] && !S.piso[j]) return 'Parede vai na beira do piso'; return chao(x, z) || (r % 2 ? chao(x - 1, z) : chao(x, z - 1)) ? '' : 'Terreno inclinado'; }
-  if (p.t === 'piso') { if (S.piso[i] && S.piso[i].k === k) return 'Já tem'; if (occ[i] && !S.piso[i]) return 'Tem algo aqui'; if (S.pl[i]) return 'Tem planta aqui'; return chao(x, z) && !dura(i) ? '' : dura(i) ? 'Tire a árvore ou pedra antes' : 'Terreno inclinado'; }
+  const chao = (X, Z) => p.livre || p.t === 'obj' ? alt(X + .5, Z + .5) > .2 && alt(X + .5, Z + .5) < 11 : plano(X, Z);
+  if (p.t === 'borda') { if (S.par[i * 2 + r % 2] && S.par[i * 2 + r % 2].k === k) return 'Já tem'; const j = r % 2 ? i - 1 : i - W; if (p.par) { const X = r % 2 ? x : x + .5, Z = r % 2 ? z + .5 : z, a = alt(X, Z); return S.piso[i] || S.piso[j] || (a > .15 && a < 11) ? (dura(i) && dura(j) ? 'Tire a árvore ou pedra antes' : '') : a < 1 ? 'Aqui é água' : 'Alto demais'; } return chao(x, z) || (r % 2 ? chao(x - 1, z) : chao(x, z - 1)) ? '' : 'Terreno inclinado'; }
+  if (p.t === 'piso') { if (S.piso[i] && S.piso[i].k === k) return 'Já tem'; if (occ[i] && !S.piso[i]) return 'Tem algo aqui'; if (S.pl[i]) return 'Tem planta aqui'; const hp = alt(x + .5, z + .5); return (chao(x, z) || (hp > .3 && hp < 5)) && !dura(i) ? '' : dura(i) ? 'Tire a árvore ou pedra antes' : 'Terreno inclinado'; }
   if (p.t === 'planta') { if ((S.piso[i] && S.piso[i].k !== 'canteiro') || occ[i] || tap[i] || S.pl[i] || cheio(i)) return 'Já tem algo aqui'; if (dura(i)) return 'Tire a árvore ou pedra antes'; return alt(x + .5, z + .5) > .75 && alt(x + .5, z + .5) < verdeAte(x, z) ? '' : 'Aqui a terra não presta'; }
   const [w, h] = dim({ k, r }); for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const X = x + a, Z = z + b, j = Z * W + X; if (!chao(X, Z)) return 'Terreno inclinado'; if (S.pl[j]) return 'Tem planta aqui'; if (cheio(j)) return 'Tem bloco aqui'; if (dura(j)) return 'Tire a árvore ou pedra antes'; if (p.plano || !p.s ? tap[j] : occ[j]) return 'Já tem algo aqui'; if (a && S.par[j * 2 + 1]) return 'Tem parede no meio'; if (b && S.par[j * 2]) return 'Tem parede no meio'; if (p.casa && S.piso[j]) return 'Isso fica fora de casa'; } return '';
 }

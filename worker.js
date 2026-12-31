@@ -16,9 +16,12 @@ export class Sala extends DurableObject {
     let l = this.todos(); l.filter(o => o.a.id === id).forEach(o => this.sai(o.ws, o.a, true)); l = this.todos();
     const S = await this.ctx.storage.get('S'), pr = (req.headers.get('Sec-WebSocket-Protocol') || '').split(',').map(s => s.trim()), ch = pr.find(s => /^k[0-9a-f]{32}$/.test(s)), H = pr.includes('sv') ? { 'Sec-WebSocket-Protocol': 'sv' } : {};
     if (!l.length && !S && novo && ch && !(await this.ctx.storage.get('chave'))) await this.ctx.storage.put('chave', ch.slice(1));
+    // tamanho do mapa: quem está com o jogo antigo aberto não entra em ilha que já cresceu, para não estragar o que foi salvo
+    const w = +u.searchParams.get('w') || 320, W = (await this.ctx.storage.get('W')) || 320; if (w < W) { this.manda(srv, { t: '_cheia' }); srv.close(1000, 'versao'); return new Response(null, { status: 101, webSocket: cli, headers: H }); }
+    if (w > W) { if (S) await this.ctx.storage.put('antes', S); await this.ctx.storage.put('W', w); l.forEach(o => this.sai(o.ws, o.a, true)); l = []; }
     if (!l.length && !S && !novo) { this.manda(srv, { t: '_vazia' }); srv.close(1000, 'vazia'); return new Response(null, { status: 101, webSocket: cli, headers: H }); }
     if (l.length >= 8) { this.manda(srv, { t: '_cheia' }); srv.close(1000, 'cheia'); return new Response(null, { status: 101, webSocket: cli, headers: H }); }
-    const dono = !l.some(o => o.a.dono); srv.serializeAttachment({ id, dono }); if (dono) this.ult = Date.now();
+    const dono = !l.some(o => o.a.dono); srv.serializeAttachment({ id, dono, w }); if (dono) this.ult = Date.now();
     this.manda(srv, { t: '_ola', dono, quem: dono ? id : l.find(o => o.a.dono).a.id, S: dono && S ? S : null });
     return new Response(null, { status: 101, webSocket: cli, headers: H });
   }
