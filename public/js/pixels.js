@@ -17,6 +17,7 @@ const DES = {
   colete: ['.XXX....XXX.', 'XOOOXXXXOOOX', 'XOOOOOOOOOOX', 'XOCOOooOOCOX', '.XXOOooOOXX.', '..XOOooOOX..', '..XOCooCOX..', '..XOOooOOX..', '..XOOooOOX..', '..XXXXXXXX..'],
   mao: ['....XX......', '...XPPXXX...', '...XPPPPPXX.', '...XPPPPPPPX', '.XXXPPPPPPPX', 'XPPXPPPPPPPX', 'XPPPPPPPPPpX', '.XPPPPPPPPpX', '..XPPPPPPpX.', '...XPPPPpX..', '...XppppX...', '...XXXXXX...'],
   pulo: ['.....XX.....', '....XWWX....', '...XWWWWX...', '..XWWWWWWX..', '.XWWWWWWWWX.', 'XXXXWWWWXXXX', '...XWWWWX...', '...XWWWWX...', '...XXXXXX...', '............', '..XXXXXXXX..', '..XWWWWWWX..', '..XXXXXXXX..'],
+  vazio: ['XXX.....XXX', 'XRRX...XRRX', 'XRRRX.XRRRX', '.XRRRXRRRX.', '..XRRRRRX..', '...XRRRX...', '..XRRRRRX..', '.XRRRXRRRX.', 'XRRRX.XRRRX', 'XRRX...XRRX', 'XXX.....XXX'],
   asa: ['..........XX.', '.......XXXWX.', '.....XXWWWWX.', '...XXWWWWWX..', '..XWWWWWWWX..', '.XWWWNNWWX...', 'XWWNNNNWWX...', 'XWNNXXNWX....', 'XXXX..XX.....'],
   espingarda: ['..........XX', '.........XSX', '........XSsX', '.......XSsX.', '......XSsX..', '.....XSsX...', '....XMsX....', '...XMMX.....', '..XMMDX.....', '.XMMXXX.....', 'XMMX........', 'XXX.........'],
   seta: ['.....XX.....', '....XWWX....', '...XWWWWX...', '..XWWWWWWX..', '.XWWWWWWWWX.', 'XWWWWWWWWWWX', 'XXXXWWWWXXXX', '...XWWWWX...', '...XWWWWX...', '...XWWWWX...', '...XXXXXX...'],
