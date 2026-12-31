@@ -20,7 +20,7 @@ export const ITENS = {
   ovo: { n: 'Ovo', come: 4 }, leite: { n: 'Leite', come: 10, bebe: 20 }, carne: { n: 'Carne crua', come: 5 }, peixe: { n: 'Peixe cru', come: 5 },
   peixeA: { n: 'Peixe assado', come: 34 }, carneA: { n: 'Carne assada', come: 45 }, milhoA: { n: 'Milho cozido', come: 24 }, mandiocaA: { n: 'Mandioca cozida', come: 26 }, omelete: { n: 'Omelete', come: 38 }, sopa: { n: 'Sopa de legumes', come: 50, bebe: 30 }, vitamina: { n: 'Vitamina de banana', come: 26, bebe: 40 }, tigela: { n: 'Açaí na tigela', come: 44, bebe: 20 }, salada: { n: 'Salada da horta', come: 40, bebe: 18 }, refogado: { n: 'Couve refogada', come: 34 }, ensopado: { n: 'Ensopado temperado', come: 62, bebe: 24 },
   av_bemtevi: { n: 'Bem-te-vi', ave: 'bemtevi' }, av_sabia: { n: 'Sabiá-laranjeira', ave: 'sabia' }, av_canario: { n: 'Canário-da-terra', ave: 'canario' }, av_sanhaco: { n: 'Sanhaço', ave: 'sanhaco' }, av_tiesangue: { n: 'Tiê-sangue', ave: 'tiesangue' }, av_beijaflor: { n: 'Beija-flor', ave: 'beijaflor' }, av_papagaio: { n: 'Papagaio', ave: 'papagaio' }, av_tucano: { n: 'Tucano', ave: 'tucano' }, av_arara: { n: 'Arara-canindé', ave: 'arara' }, av_araraV: { n: 'Arara-vermelha', ave: 'araraV' },
-  arco: { n: 'Arco', fer: 1 }, flecha: { n: 'Flecha' },
+  arco: { n: 'Arco', fer: 1 }, flecha: { n: 'Flecha' }, espingarda: { n: 'Espingarda', fer: 1 }, cartucho: { n: 'Cartucho' },
   machado: { n: 'Machado', fer: 1 }, picareta: { n: 'Picareta', fer: 1 }, enxada: { n: 'Enxada', fer: 1 }, pa: { n: 'Pá', fer: 1 }, lanca: { n: 'Lança', fer: 1 }, vara: { n: 'Vara de pesca', fer: 1 }, machadoF: { n: 'Machado de ferro', fer: 1 }, lancaF: { n: 'Lança de ferro', fer: 1 }, motosserra: { n: 'Motosserra', fer: 1 }, rocadeira: { n: 'Roçadeira', fer: 1 }, colete: { n: 'Colete de couro', fer: 1 }
 };
 export const CRIAR = [ // b: precisa estar perto da bancada
@@ -28,6 +28,7 @@ export const CRIAR = [ // b: precisa estar perto da bancada
   { k: 'enxada', c: { madeira: 3, pedra: 2, fibra: 2 }, i: 'Capina o mato, abre trilha e ara a terra para plantar' }, { k: 'pa', c: { madeira: 3, pedra: 3, fibra: 2 }, i: 'Cava, põe terra, aplaina e faz estrada' },
   { k: 'lanca', c: { madeira: 3, pedra: 1, fibra: 2 }, i: 'Para se defender da onça e da raposa' }, { k: 'vara', c: { madeira: 2, fibra: 4 }, i: 'Pesca no mar e no lago' },
   { k: 'arco', c: { madeira: 3, fibra: 5 }, i: 'Atira de longe. Bom para caçar de cima da árvore' }, { k: 'flecha', q: 6, c: { madeira: 1, pedra: 1, fibra: 1 }, i: 'Faz 6 flechas de uma vez' },
+  { k: 'espingarda', c: { ferro: 10, madeira: 6 }, i: 'Dois tiros e recarrega. Bicho cai com 2 ou 3', b: 1 }, { k: 'cartucho', q: 4, c: { ferro: 1, pedra: 1 }, i: 'Faz 4 cartuchos', b: 1 },
   { k: 'machadoF', c: { madeira: 3, ferro: 4 }, i: 'Corta árvore em poucos golpes', b: 1 }, { k: 'motosserra', c: { ferro: 8, madeira: 2, couro: 1 }, i: 'Segure para serrar. Derruba árvore em 2 segundos', b: 1 }, { k: 'rocadeira', c: { ferro: 5, madeira: 3, fibra: 4 }, i: 'Segure e ande: limpa capim, moita e mato', b: 1 }, { k: 'lancaF', c: { madeira: 3, ferro: 4 }, i: 'O dobro do dano', b: 1 }, { k: 'colete', c: { couro: 3, fibra: 6 }, i: 'Mordidas doem metade', b: 1 }
 ];
 export const RECEITAS = [
@@ -84,6 +85,7 @@ export const BICHOS = {
   // só atacam se forem atacados
   jacare: { n: 'Jacaré', v: 1, corre: 4.4, hp: 120, dano: 12, agua: 1, qt: { carne: 4, couro: 4 } }, sucuri: { n: 'Sucuri', v: .9, corre: 3.6, hp: 80, dano: 7, agua: 1, qt: { carne: 3, couro: 3 } }, piranha: { n: 'Piranha', v: 1.6, corre: 4.6, hp: 6, dano: 3, agua: 1, qt: { peixe: 1 } }, caranguejo: { n: 'Caranguejo', v: 1.6, hp: 5, qt: { carne: 1 } }
 };
+for (const k in BICHOS) if (!ITENS['av_' + k]) ITENS['bi_' + k] = { n: BICHOS[k].n, bicho: k }; // no criativo, todo bicho é um item que se solta
 export const CRESCE = 420; // segundos para o filhote virar adulto
 // tocas de onça na ilha antiga; na terra firme elas são sorteadas (mundo.js)
 export const TOCA0 = [58, 26];

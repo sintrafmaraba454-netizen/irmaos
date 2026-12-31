@@ -58,6 +58,12 @@ Em `jogo.js`: `onca()` (sozinha ou mãe, `b.fm` = filhotes, `b.toca`), `filhote(
 ## Veículos
 `modcarros.js` tem os modelos e as medidas (`VEI`); `carros.js` tem direção, marchas, molas, reboque, carga, escavadeira, câmera e painel. `M.S.car[id] = {k, x, z, r, c cor, by motorista, ps carona, f luzes, cg carga, an bichos, rb reboque preso em, tc terra, ba báscula, ar braço}`. Quem dirige calcula o próprio carro e manda `{t:'ca'}` dez vezes por segundo; o resto passa por `pede()` e `ageCarro`. `carros.js` não importa `jogo.js`: recebe o que precisa pelo objeto `K`. `CARB.f` em `mundo.js` é a colisão. A escavadeira usa `monte()` de `estrada.js`. Os motores são sons calculados (`fazLacos` em `som.js`). Nada de marcas reais nos modelos.
 
+## Paredes finas
+Os blocos de `FINO` (`mundo.js`) ocupam uma casa inteira no mapa, mas são desenhados e batem como parede de 30 cm no meio dela. `formaB(coluna, bloco)` devolve a forma (braços para os vizinhos e cantos cheios), `naForma` diz se um ponto está dentro, e `blocoFino` (`novos.js`) monta o modelo `tipo#forma` na hora. Nada disso é salvo.
+
+## Bichos em casa, ninhos e tiros
+`dono()` em `jogo.js`: `b.dn` 1 entrando, 2 dentro, 3 saindo; `vaga()` é o lugar de cada um. `M.S.nin[árvore]` é o ninho em obra (1 a 5, 5 com ovos; `ave()` em `fauna.js`). `acerta` limita o dano: 3 golpes, ou 2 a 3 tiros da `espingarda`. No criativo cada bicho é um item `bi_nome` e `eu.voa` é o voo.
+
 ## Testar no computador
 `npm install`, depois `npm run dev`, e abra `http://localhost:8787/?pc=1` (WASD anda, espaço pula, F ataca, E usa, 1 a 9 escolhe o item, B constrói, I abre a mochila).
 
