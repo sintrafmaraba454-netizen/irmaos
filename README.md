@@ -11,6 +11,8 @@ Roda de graça no Cloudflare Workers. O servidor das salas é o `worker.js` (Dur
 - `public/js/modelos.js`: modelos 3D e texturas, feitos por código.
 - `public/js/bichos.js`: bichos e mãos, esculpidos como massa única, com pelo e articulações.
 - `public/js/cena.js`: luz, céu, água, terreno, telhados, câmera em primeira pessoa e de cima.
+- `public/js/agua.js`, `novos.js` e `fauna.js`: água e céu, modelos novos, pássaros e bichos da água.
+- `public/tex/`: fotos de chão, casca e folhas (licenças em `LICENCA.txt`).
 - `public/js/jogo.js`: regras, comportamento dos bichos e mensagens entre os celulares.
 - `public/js/pixels.js`: ícones em pixel dos botões, corações e ferramentas.
 - `public/js/tela.js`: menus, toque, modo construção e carregamento.

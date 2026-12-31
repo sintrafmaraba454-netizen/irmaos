@@ -7,6 +7,7 @@ const DES = {
   espada: ['.........XXX', '........XSWX', '.......XSWSX', '......XSWSX.', '.....XSWSX..', '.XX.XSWSX...', '.XGXSWSX....', '..XGXSX.....', '..XGGX......', '.XMXXGX.....', 'XMmX.XX.....', 'XXX.........'],
   machado: ['...XXXX.....', '..XSSSSXXX..', '.XSSSSsXMMX.', 'XSWSSssMMX..', 'XSWSssXMMsX.', 'XSSssXMMXsX.', '.XXXXMMX.XX.', '...XMMX.....', '..XMMX......', '.XMMX.......', 'XMmX........', '.XX.........'],
   picareta: ['...XXXXXX...', '..XSWSSSSX..', '..XXXXsMMsX.', '......XMMsX.', '.....XMMXsSX', '....XMMX.XSX', '...XMMX..XSX', '..XMMX...XSX', '.XMMX....XsX', 'XMmX......X.', 'XmX.........', '.X..........'],
+  arco: ['....XXX.....', '..XXMMMXX...', '.XMMXXXWXX..', '.XMX..XWXX..', 'XMX....XWX..', 'XMX.XXXXWXXX', 'XMXXSWMMWMMX', 'XMX.XXXXWXXX', 'XMX....XWX..', '.XMX..XWX...', '.XMMXXWX....', '..XXMMXX....', '....XX......'],
   lanca: ['........XXXX', '.......XSWSX', '.......XSSWX', '.......XsSSX', '......XMXXX.', '.....XMX....', '....XMX.....', '...XMX......', '..XMX.......', '.XMX........', 'XmX.........', '.X..........'],
   vara: ['.........XX.', '........XMWX', '.......XMXWX', '......XMX.WX', '.....XMX..W.', '....XMX...W.', '...XMX....W.', '..XMX.....W.', '.XMX.....XRX', 'XmX......XWX', 'XX........X.'],
   colete: ['.XXX....XXX.', 'XOOOXXXXOOOX', 'XOOOOOOOOOOX', 'XOCOOooOOCOX', '.XXOOooOOXX.', '..XOOooOOX..', '..XOCooCOX..', '..XOOooOOX..', '..XOOooOOX..', '..XXXXXXXX..'],
@@ -17,6 +18,7 @@ const DES = {
   pausa: ['XXXX..XXXX', 'XWWX..XWWX', 'XWWX..XWWX', 'XWWX..XWWX', 'XWWX..XWWX', 'XWWX..XWWX', 'XWWX..XWWX', 'XXXX..XXXX'],
   fala: ['.XXXXXXXXXX.', 'XWWWWWWWWWWX', 'XWXXWXXWXXWX', 'XWXXWXXWXXWX', 'XWWWWWWWWWWX', '.XXXWWXXXXX.', '...XWX......', '...XX.......'],
   obra: ['..XXXXXXX...', '.XSSSSSSSX..', 'XSSWSSSSssX.', 'XssssssssX..', '.XXXXMMXX...', '....XMMX....', '....XMMX....', '....XMMX....', '....XMMX....', '....XmmX....', '.....XX.....'],
+  ar: ['..XXXX..', '.XKKKbX.', 'XKWWKKbX', 'XKWKKKbX', 'XKKKKKbX', 'XbKKKbbX', '.XbbbbX.', '..XXXX..'],
   mais: ['XXX.XXX.XXX', 'XWX.XWX.XWX', 'XXX.XXX.XXX']
 };
 for (const k of ['machado', 'lanca']) DES[k + 'F'] = DES[k].map(l => l.replace(/s/g, 'b').replace(/S/g, 'K')); export const temPix = k => !!DES[k];

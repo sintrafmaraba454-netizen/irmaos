@@ -11,13 +11,20 @@ Roda de graça no Cloudflare Workers. O servidor das salas é o `worker.js` (Dur
 - `public/js/modelos.js`: modelos 3D e texturas, feitos por código.
 - `public/js/bichos.js`: bichos e mãos, esculpidos como massa única, com pelo e articulações.
 - `public/js/cena.js`: luz, céu, água, terreno, telhados, câmera em primeira pessoa e de cima.
+- `public/js/agua.js`: céu e água (reflexo, transparência, espuma, vista de baixo) e cardumes que só enfeitam.
+- `public/js/novos.js`: modelos de pássaros, bichos da água, peixes, algas, blocos, telhas, armadilhas, arco e hortaliças.
+- `public/js/fauna.js`: comportamento de pássaros, jacaré, sucuri, piranha e armadilhas.
+- `public/tex/`: fotos de chão, casca e folhas, com a licença em `LICENCA.txt`. São carregadas antes dos modelos.
 - `public/js/jogo.js`: regras, comportamento dos bichos e mensagens entre os celulares.
 - `public/js/pixels.js`: ícones em pixel dos botões, corações e ferramentas.
-- `public/js/tela.js`: menus, setas e botões, barra de 9 itens, modo construção e carregamento. A tela fica sempre deitada: em pé, `cena.js` (`ajusta`) gira o `body`; use `C.ponto(toque)` para converter coordenadas.
+- `public/js/tela.js`: menus, alavanca que aparece onde toca, botões, barra de 9 itens, modo construção (mira parada no meio, arrastar move a tela, botão Colocar) e carregamento. A tela fica sempre deitada: em pé, `cena.js` (`ajusta`) gira o `body`; use `C.ponto(toque)` para converter coordenadas.
 - `public/js/three.min.js`: biblioteca three.js 0.188.0 (não editar).
 
 ## Como funciona o multijogador
 Um celular da sala (o "dono") calcula o mundo e confere as ações; os outros enviam pedidos. Se ele sai, o servidor escolhe outro. O mundo é salvo no servidor e nos celulares.
+
+## Altura e blocos
+`eu.py` é a altura dos pés no mundo (`corpo()` em `jogo.js` cuida de queda, degrau, nado e escalada). Blocos ficam em `M.S.blo[coluna] = [[nível, tipo, giro]]`, com níveis de meio metro a partir de `CHAO`. `M.S.lg` diz se o lago é grande (1) ou pequeno (0, ilhas antigas com construção na beira).
 
 ## Modos
 `M.S.modo` é `'c'` no criativo (vale para a ilha toda; `livre()` em `jogo.js`). No criativo `inv()` devolve tudo liberado e a mochila da sobrevivência fica parada em `M.S.inv`.
