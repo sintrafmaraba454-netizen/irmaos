@@ -47,7 +47,7 @@ Em `jogo.js`: `onca()` (sozinha ou mãe, `b.fm` = filhotes, `b.toca`), `filhote(
 `M.S.modo` é `'c'` no criativo (vale para a ilha toda; `livre()` em `jogo.js`). No criativo `inv()` devolve tudo liberado e a mochila da sobrevivência fica parada em `M.S.inv`.
 
 ## Modo TV
-`C.tv.v` liga sozinho em TV Android (ou com `?tv=1`): tela em escala (`T.s`, altura de 540). `html.ctl` mostra as etiquetas dos botões do controle.
+`C.tv.v` liga sozinho em TV Android (ou com `?tv=1`): tela em escala (`T.s`, altura de 540). `html.ctl` mostra as etiquetas dos botões do controle. Em `controle.js`, a faixa `#ctl` (`legenda()`) diz o que cada botão faz agora. Construindo: R2 coloca, L2 segurado mostra e solto tira (`obra.l2`), triângulo abre `pecas()` (peças e opções em uma tela), setas giram e trocam a vista. As teclas do controle clicam nos botões de `#obraB`, que ficam escondidos: se mudar o nome de um deles, mude lá também. Botão com a classe `foca` começa marcado no menu.
 
 ## Gráfico leve
 `C.tv.l`: 0 bonito, 1 a 3 leve (3 é o mínimo). Nos níveis leves `leve.js` troca os programas de luz do three.js por um simples (luz por vértice, cor aproximada); `tempo.leve` avisa os materiais. A TV começa no leve e desce sozinha se continuar lenta (`mede()`), guardando em `sv_nivel` o nível que ficou; na TV aparece um medidor (`#medidor`); no celular a troca é em Pausa, Gráfico. As distâncias ficam em `NV` (`cena.js`). No leve: 540p, 30 quadros por segundo, sem sombra, chão e água simples (`CHAO_LEVE`, `MARL`) e modelos reduzidos por `alivia()`.

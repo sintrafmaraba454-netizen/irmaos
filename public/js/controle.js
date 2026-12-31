@@ -10,7 +10,7 @@ let ant = {}, visto = 0, corre = 0, rep = 0, dir = '', foco = 0, mexeu = 0, pain
 function le(g) {
   const b = i => { const q = g.buttons[i]; return q ? (typeof q === 'object' ? q.pressed || q.value > .35 : q > .35) : false; }, a = i => g.axes[i] || 0, r = { b: [], lx: a(0), ly: a(1), rx: a(2), ry: a(3) };
   if (g.mapping !== 'standard' && /054c|sony|dualshock|wireless controller/i.test(g.id) && g.axes.length > 5) { const m = [1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11]; for (let i = 0; i < 12; i++) r.b[i] = b(m[i]); r.ry = a(5); const h = g.axes[9]; if (h != null && h < 1.1 && h > -1.1) { const k = Math.round((h + 1) * 3.5); r.b[12] = k === 7 || k < 2; r.b[15] = k > 0 && k < 4; r.b[13] = k > 2 && k < 6; r.b[14] = k > 4 && k < 8; } else if (g.axes.length === 8) { r.b[14] = a(6) < -.5; r.b[15] = a(6) > .5; r.b[12] = a(7) < -.5; r.b[13] = a(7) > .5; } }
-  else for (let i = 0; i < 17; i++) r.b[i] = b(i);
+  else for (let i = 0; i < 18; i++) r.b[i] = b(i);
   return r;
 }
 /* ---- menus: um quadro amarelo anda pelos botões ---- */
@@ -23,7 +23,7 @@ function anda(d) {
 }
 function aperta() { const l = lista(), e = l[foco]; if (!e) return; if (e.tagName === 'INPUT') { e.focus(); return; } e.click(); }
 function menu(p, bt, voltar) { // devolve true se há um menu aberto
-  if (!p) { painelAnt = null; return false; } const l = lista(); if (p !== painelAnt) { const tit = q => q && q.querySelector('h1,h2') ? q.querySelector('h1,h2').textContent : ''; if (!painelAnt || tit(p) !== tit(painelAnt)) { const c = l.findIndex(e => e.classList.contains('cheia')); foco = p.classList.contains('inicio') && c >= 0 ? c : 0; } painelAnt = p; marca(l); } else if (!document.querySelector('.painel .foco')) marca(l);
+  if (!p) { painelAnt = null; return false; } const l = lista(); if (p !== painelAnt) { const tit = q => q && q.querySelector('h1,h2') ? q.querySelector('h1,h2').textContent : ''; if (!painelAnt || tit(p) !== tit(painelAnt)) { const c = l.findIndex(e => e.classList.contains('cheia')); foco = p.classList.contains('inicio') && c >= 0 ? c : 0; } const q = l.findIndex(e => e.classList.contains('foca') || (e.classList.contains('esc') && J.jogando)); if (q >= 0) foco = q; painelAnt = p; marca(l); } else if (!document.querySelector('.painel .foco')) marca(l);
   if (!bt) return true; if (bt(B.X)) aperta(); else if (bt(B.O)) voltar(); else if (bt(B.L1) || bt(B.R1)) { const t = [...p.querySelectorAll('.abas .bt')], i = t.findIndex(e => e.classList.contains('on')), n = t[i + (bt(B.R1) ? 1 : -1)]; if (n) n.click(); } return true;
 }
 /* ---- construção ---- */
@@ -32,25 +32,29 @@ function passa(sel, d, fim = 0) { const l = [...document.querySelectorAll(sel)];
 
 export function controle(dt, F) {
   let g = null; try { for (const q of navigator.getGamepads ? navigator.getGamepads() : []) if (q && q.connected !== false && q.buttons.length > 7 && (!g || q.timestamp > g.timestamp)) g = q; } catch (e) { }
-  const p = $('.painel'); if (!g) { if (visto) { visto = 0; ant = {}; solta(); document.documentElement.classList.remove('ctl'); if (J.jogando && !p) F.pausa(); } else if (mexeu) menu(p); return; }
+  const p = $('.painel'); if (!g) { if (visto) { visto = 0; ant = {}; solta(); document.documentElement.classList.remove('ctl'); legenda(''); if (J.jogando && !p) F.pausa(); } else if (mexeu) menu(p); return; }
   const s = le(g), lx = morto(s.lx), ly = morto(s.ly), rx = morto(s.rx), ry = morto(s.ry), usa = s.b.some(Boolean) || lx || ly || rx || ry; if (usa) { visto = Date.now(); if (s.b.some(Boolean)) ligaSom(); } if (!visto) return;
   document.documentElement.classList.toggle('ctl', Date.now() - visto < 120000); const bt = i => s.b[i] && !ant[i], fimT = () => { ant = s.b.slice(); };
   // direção com repetição, para menus e abas
   const nd = s.b[B.C] || (p && ly < -.5) ? 'c' : s.b[B.BX] || (p && ly > .5) ? 'b' : s.b[B.E] || (p && lx < -.5) ? 'e' : s.b[B.D] || (p && lx > .5) ? 'd' : ''; let passo = ''; if (nd !== dir) { dir = nd; rep = .38; passo = nd; } else if (nd && (rep -= dt) <= 0) { rep = .13; passo = nd; }
   if (p && KC.ctl) { solta(); const d = s.b[B.C] || ly < -.5 ? 'c' : s.b[B.BX] || ly > .5 ? 'b' : s.b[B.E] || lx < -.5 ? 'e' : s.b[B.D] || lx > .5 ? 'd' : 0; if (d !== KC.cd || bt(B.X)) KC.ctl(KC.cd = d, bt(B.X)); if (bt(B.O)) F.voltar(); return fimT(); }
   if (p) { solta(); menu(p, bt, F.voltar); if (passo && $('.painel') === p) anda(passo); if (J.jogando && bt(B.OPT)) F.voltar(); return fimT(); } menu(null);
-  if (!J.jogando) return fimT(); const o = F.obra(), ob = o && o.on;
-  if (document.body.classList.contains('dirige')) { // volante: R2 acelera, L2 freia, R1/L1 marcha
+  if (!J.jogando) { legenda(''); return fimT(); } const o = F.obra(), ob = o && o.on;
+  if (document.body.classList.contains('dirige')) { legenda(document.body.classList.contains('cava') ? 'R2 Cavar|L2 Despejar|○ Sair' : 'R2 Acelera|L2 Freia e ré|□ Buzina|↑ Farol|△ Câmera|○ Sair'); // volante: R2 acelera, L2 freia, R1/L1 marcha
     const cl = k => { const e = document.querySelector('#volante [data-k=' + k + ']'); if (e && e.offsetWidth) e.dispatchEvent(new MouseEvent('mousedown')); }, so = k => { const e = document.querySelector('#volante [data-k=' + k + ']'); if (e) e.dispatchEvent(new MouseEvent('mouseup')); }; inp.x = lx; inp.y = ly; inp.g = inp.a = inp.j = inp.desce = 0; vista.yaw -= rx * dt * 2.6; vista.pit = lim(vista.pit - ry * dt * 1.8, -1.4, .6); DC.ac = s.b[B.R2] ? 1 : 0; DC.fr = s.b[B.L2] ? 1 : 0;
     if (bt(B.O)) cl('sair'); else if (bt(B.T)) cl('cam'); else if (bt(B.C)) cl('farol'); else if (bt(B.E)) cl('se'); else if (bt(B.D)) cl('sd'); else if (bt(B.BX)) { cl('tampa'); cl('cavar'); } else if (bt(B.OPT)) F.pausa(); else if (bt(B.L3)) cl('modo'); else if (bt(B.R3)) cl('eng'); if (bt(B.Q)) cl('buz'); if (ant[B.Q] && !s.b[B.Q]) so('buz');
     if (document.body.classList.contains('cava')) { if (bt(B.R2)) cl('cava'); if (bt(B.L2)) cl('desp'); DC.ac = DC.fr = 0; DC.lan = s.b[B.R1] ? 1 : s.b[B.L1] ? -1 : 0; } else { if (bt(B.R1) && !DC.auto) marcha(1); if (bt(B.L1) && !DC.auto) marcha(-1); DC.bas = s.b[B.X] ? 1 : s.b[B.SH] ? -1 : 0; } return fimT(); }
   if (!ob || !vista.obra) { inp.x = lx; inp.y = ly; const m = Math.hypot(lx, ly); if (bt(B.L3)) corre = 1; if (m < .3) corre = 0; inp.corre = corre; if (vista.fp) { const c = v => v * (.45 + Math.abs(v) * .55); vista.yaw -= c(rx) * dt * 3; vista.pit = lim(vista.pit - c(ry) * dt * 2.1, -1.4, 1.35); } else vista.d = lim(vista.d + ry * dt * 9, 6, 22); }
-  if (ob) { // de cima, o analógico leva a mira
-    if (vista.obra) { inp.x = inp.y = 0; const v = 7 * dt * vista.d / 13; o.cx = lim(o.cx + (lx + rx * .5) * v, eu.x - 26, eu.x + 26); o.cz = lim(o.cz + (ly + ry * .5) * v, eu.z - 26, eu.z + 26); }
-    inp.g = inp.a = inp.j = inp.desce = 0; const cl = e => e && e.click(); if (bt(B.X) || bt(B.R2)) cl($('#oK')); else if (bt(B.O) || bt(B.OPT)) F.sairObra(); else if (bt(B.Q)) cl(bO('Girar') || bO('Mover')); else if (bt(B.T)) cl(bO('Ver')); else if (bt(B.L2)) cl(bO('Tirar')); else if (bt(B.L1)) passa('#obra .peca', -1); else if (bt(B.R1)) passa('#obra .peca', 1); else if (passo === 'e') passa('#obraC .bt', -1, 1); else if (passo === 'd') passa('#obraC .bt', 1, 1); else if (bt(B.C)) cl(bO('Altura') || bO('Subir')); else if (bt(B.BX)) cl(bO('Descer') && !$('#obraB .on') ? bO('Vários') || bO('Descer') : bO('Vários')); return fimT(); }
-  if (bt(B.R2)) inp.pg = 1; inp.g = s.b[B.R2] ? 1 : 0; if (bt(B.L2)) inp.pa = 1; inp.a = s.b[B.L2] ? 1 : 0; inp.j = s.b[B.X] ? 1 : 0; inp.desce = s.b[B.O] ? 1 : 0;
-  if (bt(B.R1) || passo === 'd') F.escolhe((eu.sel + 1) % 9); else if (bt(B.L1) || passo === 'e') F.escolhe((eu.sel + 8) % 9); else if (bt(B.T)) F.mochila(0); else if (bt(B.Q)) F.entraObra(); else if (bt(B.OPT)) F.pausa(); else if (bt(B.C)) F.frases(); fimT();
+  const cl = e => e && e.click(); if (ob) { // R2 coloca, L2 tira (segura para ver, solta para tirar), o resto fica no triângulo
+    const top = vista.obra; if (top) { inp.x = inp.y = 0; const v = 7 * dt * vista.d / 13; o.cx = lim(o.cx + (lx + rx * .5) * v, eu.x - 26, eu.x + 26); o.cz = lim(o.cz + (ly + ry * .5) * v, eu.z - 26, eu.z + 26); }
+    inp.g = inp.a = 0; inp.j = !top && s.b[B.X] ? 1 : 0; inp.desce = !top && eu.voa && s.b[B.O] ? 1 : 0; const voa = eu.voa; if (F.voa !== voa) { F.voa = voa; F.barra(); }
+    legenda(o.l2 ? 'L2 Solte para tirar' : (o.ap ? 'R2 ' + (o.a ? 'Tirar' : 'Marcar') + '|L2 Voltar a colocar' : 'R2 Colocar|L2 Tirar|△ Escolher peça|←→ Girar') + '|↓ Ver de ' + (top ? 'frente' : 'cima') + (vista.obra ? '' : F.livre() ? voa ? '|✕ Sobe|○ Desce|↑ Pousar' : '|↑ Voar' : '|✕ Pular') + '|□ Sair');
+    if (o.l2) { if (!s.b[B.L2]) F.tira(0); } else if (bt(B.R2) || (top && bt(B.X))) cl($('#oK')); else if (bt(B.L2)) { if (o.ap) { o.ap = o.tv = 0; o.a = null; F.barra(); } else F.tira(1); } else if (bt(B.T)) F.pecas(); else if (bt(B.Q) || (bt(B.O) && !eu.voa)) F.sairObra(); else if (bt(B.OPT)) F.pausa(); else if (bt(B.L1)) passa('#obra .peca', -1); else if (bt(B.R1)) passa('#obra .peca', 1); else if (bt(B.D)) cl(bO('Girar')); else if (bt(B.E)) { const g = bO('Girar'), n = g ? (o.k && F.voltas(o.k)) : 0; for (let k = 0; k < n; k++) cl(g); } else if (bt(B.C)) { if (top) cl(bO('Ver')); if (F.livre()) cl(bO('Voar') || bO('Pousar')); } else if (bt(B.BX)) cl(bO('Ver')); return fimT(); }
+  if (o && o.l2) o.l2 = 0; legenda(''); if (bt(B.R2)) inp.pg = 1; inp.g = s.b[B.R2] ? 1 : 0; if (bt(B.L2)) inp.pa = 1; inp.a = s.b[B.L2] ? 1 : 0; inp.j = s.b[B.X] ? 1 : 0; inp.desce = s.b[B.O] ? 1 : 0;
+  if (bt(B.R1) || passo === 'd') F.escolhe((eu.sel + 1) % 9); else if (bt(B.L1) || passo === 'e') F.escolhe((eu.sel + 8) % 9); else if (bt(B.T)) F.mochila(0); else if (bt(B.Q)) F.entraObra(1); else if (bt(B.OPT)) F.pausa(); else if (bt(B.C)) F.livre() ? F.voar() : F.frases(); else if (bt(B.BX)) cl($('#bX')); else if (bt(B.SH) || bt(17)) F.frases(); else if (F.novo()) F.ajuda(); fimT();
 }
+// faixa com os botões do que se está fazendo agora
+let legA = null; function legenda(t) { if (t === legA) return; legA = t; const c = $('#ctl'); c.textContent = ''; document.body.classList.toggle('leg', !!t); for (const q of t ? t.split('|') : []) { const e = document.createElement('span'), b = document.createElement('b'), k = q.indexOf(' '); b.textContent = q.slice(0, k); e.append(b, q.slice(k + 1)); c.appendChild(e); } }
 function solta() { inp.x = inp.y = inp.g = inp.a = inp.j = inp.desce = inp.corre = 0; corre = 0; }
 /* setas e OK do controle remoto nos menus. Devolve true quando a tecla já foi usada aqui */
 export function controleTecla(e) {
