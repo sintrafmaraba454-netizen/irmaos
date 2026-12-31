@@ -37,6 +37,9 @@ O mundo tem `W = 320` blocos. A ilha antiga (`W0 = 128`) fica no canto noroeste,
 ## Estradas e terreno
 `public/js/estrada.js`. `M.S.vias[id] = [tipo, largura, x1, z1, x2, z2]` (1 trilha, 2 terra, 3 asfalto), `M.S.sol[casa]` (1 capinada, 2 arada) e `M.S.tr[canto]` (altura nova, por cima de `relB`). `pinta()` transforma tudo na textura `tinta`, lida pelo chão em `cena.js`; `viaC[casa]` diz o tipo de via. `nivela()` alisa o terreno da estrada, `cava()` é a pá e `aplaina()` o terreno plano. A `ponte` é um bloco no nível -1.
 
+## Onças e macacos
+Em `jogo.js`: `onca()` (sozinha ou mãe, `b.fm` = filhotes, `b.toca`), `filhote()` (`b.mae`), `oncaArvore()` e `macacoArvore()` (fases em `b.fase`, árvore em `b.arv`, altura em `b.y`). As tocas saem de `fazTocas()` em `mundo.js`; a da ilha antiga some se já houver construção perto (`tocaLivre`). `b.ge` é o gesto (1 coçar, 2 bocejar, 3 deitar, 4 deitar no galho, 5 escalar, 6 pular), vai na mensagem `an` e vira o atributo `gest` no programa de luz de `bichos.js`. `M.S.un[casa]` guarda as árvores com marca de unha. `NAT.arvore2.galho` é o galho grosso onde a onça deita: se mudar o modelo, mude junto.
+
 ## Peças que se emendam
 `montaPecas` em `cena.js` junta janelas vizinhas (`janelaM1..3`), blocos de vidro (`vidro()`) e toras (`tora()`: tronco só nas faces livres). Nada disso é salvo: é decidido na hora de desenhar. Peças com `telha` não precisam de apoio. `tiraV` tira várias de uma vez.
 

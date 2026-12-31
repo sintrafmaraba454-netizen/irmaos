@@ -40,7 +40,7 @@ export const RECEITAS = [
 export const NAT = {
   // sobe: altura do galho onde dá para ficar ao escalar
   // tomba: racha e cai; o que estiver embaixo quebra. raio: tamanho da copa. peq: planta pequena, que se arranca com a mão
-  arvore: { n: 'árvore', hp: 14, tomba: 1, raio: 1.9, tr: .25, d: { madeira: 5, fibra: 1 }, s: .34, volta: 900, arv: 1, sobe: 3.1, copa: 5.9 }, arvore2: { n: 'árvore', hp: 18, tomba: 1, raio: 2.4, tr: .34, d: { madeira: 7, semente: 1 }, s: .42, volta: 900, arv: 1, sobe: 4.5, copa: 7.9 },
+  arvore: { n: 'árvore', hp: 14, tomba: 1, raio: 1.9, tr: .25, d: { madeira: 5, fibra: 1 }, s: .34, volta: 900, arv: 1, sobe: 3.1, copa: 5.9 }, arvore2: { n: 'árvore', hp: 18, tomba: 1, raio: 2.4, tr: .34, d: { madeira: 7, semente: 1 }, s: .42, volta: 900, arv: 1, sobe: 4.5, copa: 7.9, galho: [3.5, 1.2] },
   coqueiro: { n: 'coqueiro', s: .25, sobe: 3.6, copa: 4.6, fr: 'coco', q: 2, hp: 11, tomba: 1, raio: 1.9, tr: .165, d: { madeira: 3 }, volta: 900 }, bananeira: { n: 'bananeira', s: .25, fr: 'banana', q: 3, hp: 5, tomba: 1, raio: 1.2, tr: .16, copa: 2.6, d: { fibra: 3 }, volta: 900 }, acaizeiro: { n: 'açaizeiro', s: .25, fr: 'acai', q: 3, hp: 8, tomba: 1, raio: 1.3, copa: 4.4, d: { madeira: 2, fibra: 1 }, volta: 900 },
   samauma: { n: 'samaúma', hp: 60, tomba: 1, raio: 5.4, tr: .8, d: { madeira: 26, fibra: 4 }, s: 1.05, volta: 2400, arv: 1, copa: 17 }, castanheira: { n: 'castanheira', hp: 32, tomba: 1, raio: 3, tr: .42, d: { madeira: 14, semente: 2 }, s: .5, volta: 1500, arv: 1, copa: 13 },
   samambaia: { n: 'samambaia', hp: 1, peq: 1, d: { fibra: 1 }, volta: 300 }, heliconia: { n: 'helicônia', hp: 1, peq: 1, d: { fibra: 2 }, volta: 400 },
@@ -83,6 +83,8 @@ export const BICHOS = {
   jacare: { n: 'Jacaré', v: 1, corre: 4.4, hp: 120, dano: 12, agua: 1, qt: { carne: 4, couro: 4 } }, sucuri: { n: 'Sucuri', v: .9, corre: 3.6, hp: 80, dano: 7, agua: 1, qt: { carne: 3, couro: 3 } }, piranha: { n: 'Piranha', v: 1.6, corre: 4.6, hp: 6, dano: 3, agua: 1, qt: { peixe: 1 } }, caranguejo: { n: 'Caranguejo', v: 1.6, hp: 5, qt: { carne: 1 } }
 };
 export const CRESCE = 420; // segundos para o filhote virar adulto
+// tocas de onça na ilha antiga; na terra firme elas são sorteadas (mundo.js)
+export const TOCA0 = [58, 26];
 export const PROVOCA = ['Tá olhando o quê?', 'Uh uh! Essa ilha é minha!', 'Passa essa fruta aí!', 'Corre não, medroso!', 'Quero ver me pegar!', 'Tu nem sabe subir em árvore!'];
 export const FRASES = ['Vem cá!', 'Socorro!', 'Olha a onça!', 'Bora construir!', 'Me espera!', 'Valeu!', 'Fecha o galinheiro!', 'Partiu!'];
 

@@ -1,5 +1,5 @@
 /* A ilha: relevo, natureza, onde dá para andar e onde dá para construir. */
-import { W, W0, CHAO, INICIO, LAGO, MONTE, NAT, PECAS, MORROS, CURSOS, LAGOA } from './config.js';
+import { W, W0, CHAO, INICIO, LAGO, MONTE, NAT, PECAS, MORROS, CURSOS, LAGOA, TOCA0 } from './config.js';
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 export function hash(x, y, s) { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 export function ruido(x, y, s) { const xi = Math.floor(x), yi = Math.floor(y), fx = sm(x - xi), fy = sm(y - yi), a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }
@@ -42,6 +42,8 @@ export const M = { S: null };
 const doc = new Uint8Array(G1 * G1); // onde a água é doce, na terra firme
 export const doce = (x, z, f = 1.3) => Math.hypot((x - LAGO.x) / LAGO.rx, (z - LAGO.z) / LAGO.rz) < f || doc[clamp(Math.round(z), 0, W) * G1 + clamp(Math.round(x), 0, W)] > 127, docG = doc;
 export const natT = [], TL = 32, NT = Math.ceil(W / TL), ladr = i => ((i / W | 0) / TL | 0) * NT + (i % W / TL | 0); // o mapa em ladrilhos de 32 metros
+// quem já construiu onde fica a toca da ilha antiga continua com o terreno de antes
+export function tocaLivre(S) { const t = tocas.find(t => t.id === 0); if (!t) return; const p = i => Math.hypot(i % W - t.x, (i / W | 0) - t.z) < 9; if (['piso', 'obj', 'pl', 'blo'].some(T => Object.keys(S[T]).some(i => p(+i))) || Object.keys(S.par).some(e => p(e >> 1))) tocas.desfaz(); }
 export function geraIlha() {
   nat.fill(null); natT.length = 0; for (let i = 0; i < NT * NT; i++) natT.push([]);
   for (let z = 0; z <= W; z++) for (let x = 0; x <= W; x++) { const i = z * G1 + x; rel[i] = calcAlt(x, z); doc[i] = x > 104 ? 255 * sm((costaN(x, z) - 5) / 9) * (x < 152 && z < 152 && costaV(x, z) > -4 ? 0 : 1) : 0; }
@@ -62,8 +64,17 @@ export function geraIlha() {
     if (k) nat[i] = { k };
   }
   for (const c of ILHOTAS) { const i = (c[1] | 0) * W + c[0]; nat[i] = { k: 'ferroN' }; nat[i + 2] = { k: 'ferroN' }; nat[i - W * 2] = { k: 'ferroN' }; nat[i - 3] = { k: 'acaizeiro' }; nat[i + W * 3] = { k: 'coqueiro' }; }
+  fazTocas();
   for (let i = 0; i < N; i++) if (nat[i]) { if (NAT[nat[i].k].raio > 5) for (const j of [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]) nat[j] = null; if (nat[i]) natT[ladr(i)].push(i); } for (const l of natT) for (let k = l.length - 1; k >= 0; k--) if (!nat[l[k]]) l.splice(k, 1); nat.pronta = 1; relB.set(rel);
 }
+// tocas de onça: pedras em volta de um buraco. t.r = para onde a entrada olha
+export const tocas = []; const PAR = [[-1.35, -.2], [1.35, -.2], [-1.05, -1.15], [1.05, -1.15], [0, -1.6]].map(p => [...p, .72]);
+function fazTocas() {
+  tocas.length = 0; const poe = (x, z, id) => { let m = 0, n = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { m += rel[(z + b) * G1 + x + a]; n++; } m /= n; for (let b = -6; b <= 6; b++) for (let a = -6; a <= 6; a++) { const d = Math.hypot(a, b); if (d < 5.6) { const j = (z + b) * G1 + x + a; rel[j] = mix(m, rel[j], sm((d - 3) / 2.6)); } if (d < 3.6) nat[(z + b) * W + x + a] = null; } let r = 0, md = 99; for (let k = 0; k < 8; k++) { const a = k * .785, h = Math.abs(alt(x + Math.sin(a) * 6, z + Math.cos(a) * 6) - m); if (h < md - .05) { md = h; r = a; } } tocas.push({ id, x: x + .001, z: z + .001, r }); };
+  let mx = null, mn = 9; for (let b = -8; b <= 8; b++) for (let a = -8; a <= 8; a++) { const x = TOCA0[0] + a, z = TOCA0[1] + b; let s = 0; for (const [p, q] of [[-3, 0], [3, 0], [0, 3], [0, -3]]) s += Math.abs(alt(x + p, z + q) - alt(x, z)); if (costaV(x, z) > 11 && s < mn) { mn = s; mx = [x, z]; } } if (mx) { const r0 = rel.slice(), n0 = nat.slice(); poe(mx[0], mx[1], 0); tocas.desfaz = () => { for (let i = 0; i < rel.length; i++) { const x = i % G1, z = i / G1 | 0; if (Math.hypot(x - mx[0], z - mx[1]) < 7) relB[i] = r0[i]; } for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) { const i = (mx[1] + b) * W + mx[0] + a; if (n0[i] && !nat[i]) { nat[i] = n0[i]; natT[ladr(i)].push(i); } } const k = tocas.findIndex(t => t.id === 0); if (k >= 0) tocas.splice(k, 1); nat.pronta = 0; }; }
+  for (let k = 0; k < 400 && tocas.length < 9; k++) { const x = 20 + hash(k, 1, 301) * (W - 40) | 0, z = 20 + hash(k, 2, 301) * (W - 40) | 0; if (costaN(x, z) < 14 || (x < 152 && z < 152 && costaV(x, z) > -14) || mataN(x, z) < .9 || rio(x, z)[0] > -9 || alt(x, z) > 7.5 || Math.abs(alt(x + 4, z) - alt(x - 4, z)) + Math.abs(alt(x, z + 4) - alt(x, z - 4)) > 2 || tocas.some(t => Math.hypot(t.x - x, t.z - z) < 58)) continue; poe(x, z, tocas.length); }
+}
+const bateToca = (x, z, r) => { for (const t of tocas) { const dx = x - t.x, dz = z - t.z; if (dx * dx + dz * dz > 12) continue; const c = Math.cos(t.r), s = Math.sin(t.r), X = dx * c - dz * s, Z = dx * s + dz * c; for (const p of PAR) if (Math.hypot(X - p[0], Z - p[1]) < p[2] + r) return true; } return false; };
 const campo = r => r < .013 ? 'arvore' : r < .016 ? 'bananeira' : r < .055 ? 'capim' : r < .067 ? 'moita' : r < .076 ? 'graveto' : r < .085 ? 'pedrinha' : r < .091 ? 'rocha' : null;
 // mundo salvo antes do mapa grande: cada casa ganha o número novo, sem sair do lugar
 export function migra(S) {
@@ -110,7 +121,7 @@ export function refazCasas() { // acha cômodos cercados de paredes: esses ganha
 }
 /* quem: 0 jogador, 1 bicho, 2 jangada, 3 montado */
 export function bate(x, z, r, quem, h) { // h: altura dos pés, para passar por cima do que é baixo
-  if (x < 1.5 || z < 1.5 || x > W - 1.5 || z > W - 1.5) return true; let hc = alt(x, z); if (quem === 2) return hc > -.28; if (hc < CHAO && ponteEm(x, z)) hc = CHAO; if ((quem === 1 ? hc < -.02 : quem === 3 ? hc < -.9 : 0) || (hc > 7.2 && noMonte(x, z))) return true; const pe = h == null ? hc : h; if (bateB(x, z, r, pe, quem === 1 ? .9 : 1.62)) return true; const alto = pe - hc; const S = M.S, cx = x | 0, cz = z | 0;
+  if (x < 1.5 || z < 1.5 || x > W - 1.5 || z > W - 1.5) return true; let hc = alt(x, z); if (quem === 2) return hc > -.28; if (hc < CHAO && ponteEm(x, z)) hc = CHAO; if ((quem === 1 ? hc < -.02 : quem === 3 ? hc < -.9 : 0) || (hc > 7.2 && noMonte(x, z))) return true; const pe = h == null ? hc : h; if (tocas.length && bateToca(x, z, r)) return true; if (bateB(x, z, r, pe, quem === 1 ? .9 : 1.62)) return true; const alto = pe - hc; const S = M.S, cx = x | 0, cz = z | 0;
   for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
     const X = cx + a, Z = cz + b, i = Z * W + X; if (occ[i] && alto < 1.4) { const px = clamp(x, X, X + 1), pz = clamp(z, Z, Z + 1); if (Math.hypot(px - x, pz - z) < r - .04) return true; }
     const n = natEm(i); if (n && NAT[n.k].s && Math.hypot(X + .5 - x, Z + .5 - z) < NAT[n.k].s + r) return true; const pl = S.pl[i]; if (pl && PECAS[pl.k].arv && Math.hypot(X + .5 - x, Z + .5 - z) < .25 + r) return true;
