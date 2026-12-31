@@ -62,6 +62,9 @@ let modoNovo = 's'; const UI = {
   pronto() { clearTimeout(esperaT); if (!J.jogando) comeca(); }
 }; J.ui = UI;
 
+/* botão Voltar do aplicativo da TV: fecha o menu, pausa o jogo ou avisa que pode sair */
+window.svVolta = () => { const x = document.querySelector('.painel .fechar'); if (x) { x.click(); return 'ok'; } if (obra && obra.on) { sairObra(); return 'ok'; } if (J.jogando && !painel) { pausa(); return 'ok'; } return 'sai'; };
+
 /* ---- pausa e ajuda ---- */
 const cod = () => J.sala.slice(0, 3) + ' ' + J.sala.slice(3);
 function convida() { const u = location.origin + location.pathname + '?sala=' + J.sala; if (navigator.share) navigator.share({ title: 'Sobreviva', text: 'Vem pra minha ilha! Código ' + cod(), url: u }).catch(() => { }); else if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => toast('Link copiado')).catch(() => toast('Código: ' + cod())); else toast('Código: ' + cod()); }

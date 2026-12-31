@@ -36,6 +36,9 @@ Um celular da sala (o "dono") calcula o mundo e confere as ações; os outros en
 ## Modo TV
 `C.tv.v` liga sozinho em TV Android (ou com `?tv=1`): imagem em 720p, menos detalhe ao longe e tela em escala (`T.s`, altura de 540). `html.ctl` mostra as etiquetas dos botões do controle.
 
+## Aplicativo da TV
+`app-tv/` é um aplicativo Android pequeno que só abre o site em tela cheia (`?tv=1`), com ícone na tela inicial da TV. `app-tv/monta.sh` gera `public/tv.apk`. Como o jogo vem do site, só é preciso montar de novo se mudar o próprio aplicativo ou o endereço. A chave de assinatura não fica no repositório. `window.svVolta()` em `tela.js` atende o botão Voltar.
+
 ## Testar no computador
 `npm install`, depois `npm run dev`, e abra `http://localhost:8787/?pc=1` (WASD anda, espaço pula, F ataca, E usa, 1 a 9 escolhe o item, B constrói, I abre a mochila).
 
