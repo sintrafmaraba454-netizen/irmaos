@@ -44,6 +44,14 @@ O mundo tem `W = 512` blocos. Até `W1 = 320` é a terra da versão anterior, qu
 ## Paredes no chão
 Parede pode ficar em qualquer chão, com ou sem piso: `yPar(x, z, o)` dá a altura do pé dela. Piso em terreno torto é nivelado antes (`acertaChao` em `jogo.js`).
 
+## Moradores
+`moradores.js`: `M.S.mor[id]` (id começa com `np`) é quem mora na ilha; `MOR[id]` é o que aparece. Só o dono da sala roda `simNp`, e os outros recebem `mo`. `FAZ` tem uma função por atividade (passeia, dorme, pesca, loja, cria, casa, carro, mesa, segue), que devolve true quando acaba; `MORADORES` em `config.js` diz o peso de cada uma. `rota()` é o caminho a pé em casas de 2 m, `ruas()` e `viagem()` o caminho do carro pela mão direita. A casa é uma planta de `prontas.js` posta peça por peça (`ob.p` é onde parou). Quem dirige aparece em `car.by` com o id `np...`.
+Velhinhos: a mesa só deles tem `e.ho = 'vl'` e roda em `mesasNp` (`jogos.js`); quando uma pessoa senta (`assume`), ela manda na partida e os velhinhos jogam por `pensa()`.
+Bicho domado não passa fome (`A.f` fica em 80 ou mais) e o botão de dar comida só aparece com a comida na mão.
+
+## Buraco seco
+`vejaSecos()` em `mundo.js` marca em `seco` os cantos cavados abaixo do nível da água que não encostam em água de verdade; `enxuto(x, z)` e `molhado(x, z)` respondem se ali tem água. Quem testar `alt < 0` para saber se é água precisa olhar `enxuto` também. `M.S.sol[casa] = 3` é a terra mexida, marrom (`revira` em `carros.js`).
+
 ## Estradas e terreno
 `public/js/estrada.js`. `M.S.vias[id] = [tipo, largura, x1, z1, x2, z2, giro]` (1 trilha, 2 terra, 3 asfalto, 4 ponte de concreto, com a altura das pontas em `v[7]` e `v[8]`; `giro` é quanto o rumo vira, 0 é reta). `medeVia`, `ponto` e `dist` tratam reta e curva; `tracado()` liga uma ponta a outra com um ou dois arcos e `pontaPerto()` acha a ponta para grudar, `M.S.sol[casa]` (1 capinada, 2 arada) e `M.S.tr[canto]` (altura nova, por cima de `relB`). `pinta()` transforma tudo na textura `tinta`, lida pelo chão em `cena.js`; `viaC[casa]` diz o tipo de via. `nivela()` alisa o terreno da estrada, `cava()` é a pá e `aplaina()` o terreno plano. A `ponte` é um bloco no nível -1. `ponteRio` é a de concreto: `miraRio()` em `tela.js` acha a outra margem e manda `ponteC`; `ponte.js` desenha pista, mureta, pilares e cabeceiras; `PONTE`, `tabu()` (altura do tabuleiro) e `batePonte()` em `mundo.js` cuidam de andar em cima e passar embaixo.
 

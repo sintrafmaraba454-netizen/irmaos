@@ -3,7 +3,7 @@
    Quem dirige calcula o movimento e avisa os outros ('ca'); o dono da sala confere carga, terra e engate. */
 import * as THREE from './three.min.js';
 import { W, CHAO, ITENS, BICHOS, CRESCE, NAT, PECAS } from './config.js';
-import { M, clamp, mix, sm, alt, bate, achaChao, natEm, ponteEm, apoio, viaC, CARB, tabu } from './mundo.js';
+import { M, clamp, mix, sm, alt, bate, achaChao, natEm, ponteEm, apoio, viaC, CARB, tabu, enxuto, coluna } from './mundo.js';
 import { VEI, BR, temMotor } from './modcarros.js';
 import { KD, tempo, pessoa } from './modelos.js';
 import { cena, vista, tv, solta, T as TELA } from './cena.js';
@@ -13,7 +13,7 @@ export const K = {}; // ferramentas do jogo.js: J, eu, inp, mu, todos, avisa, pe
 export const V = {}; // V[id] = o que cada celular desenha: posição, molas, rodas, portas
 const FAR = 1, SE = 2, SD = 4, TAM = 8, BUZ = 16; // luzes e tampa
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const ang = a => Math.atan2(Math.sin(a), Math.cos(a)), chao = (x, z) => { const h = alt(x, z), t = tabu(x, z); if (t != null) return Math.max(t, h - .05); return h < CHAO && ponteEm(x, z) ? CHAO : Math.max(h, -.6); };
+const ang = a => Math.atan2(Math.sin(a), Math.cos(a)), chao = (x, z) => { const h = alt(x, z), t = tabu(x, z); if (t != null) return Math.max(t, h - .05); return h < CHAO && ponteEm(x, z) ? CHAO : enxuto(x, z) ? h : Math.max(h, -.6); };
 export const D = { v: 0, w: 0, rpm: 900, g: 1, emb: 0, ac: 0, fr: 0, re: 0, auto: 1, cam: 0, cy: 0, yl: 0, tq: 0, cav: 0, t: 0 };
 export const meu = () => { const S = M.S; for (const k in S.car) { if (S.car[k].by === K.eu.id) return [k, 0]; if (S.car[k].ps === K.eu.id) return [k, 1]; } return null; };
 export const noCarro = pid => { const S = M.S; for (const k in S.car) if (S.car[k].by === pid || S.car[k].ps === pid) return k; return null; };
@@ -45,11 +45,13 @@ export function ageCarro(pid, a, p) {
   if (a.a === 'eng') { if (!a.r) { if (c.rb) mu('car', id, { ...c, rb: 0 }); return; } const t = S.car[a.r]; if (!t || !q.reb || !VEI[t.k].eng || c.rb || Object.values(S.car).some(o => o.rb === a.r)) return; mu('car', id, { ...c, rb: a.r }); K.todos({ t: 'som', k: 'engata', x: c.x, z: c.z }); return; }
   if (a.a === 'poebicho') { if (!q.bichos) return; const l = (c.an || []).slice(); if (l.length >= q.bichos) return ruim('A carretinha está cheia'); const b = K.J.bichos[a.b], A = S.bic[a.b]; if (!b || !A || A.by) return; l.push({ ...A, by: 0, s: 0, ca: 0 }); delete K.J.bichos[a.b]; mu('bic', a.b, 0); mu('car', id, { ...c, an: l }); K.todos({ t: 'som', k: b.k, x: c.x, z: c.z }); return; }
   if (a.a === 'soltabicho') { const l = (c.an || []).slice(), b = l.splice(a.n | 0, 1)[0]; if (!b) return; const v = vis(id), [x, z] = loc(v, 0, q.tras - 1.1), P = achaChao(x, z, 4) || [x, z]; K.volta(b, P[0], P[1]); mu('car', id, { ...c, an: l }); return; }
-  if (a.a === 'escava') { if (c.by !== pid || c.tc) return; const h = monte(+a.x, +a.z, 1.45, -.5); if (typeof h === 'string') return ruim(h); for (const j in h) mu('tr', j, h[j]); K.limpa(+a.x, +a.z, 1.7); mu('car', id, { ...c, tc: 1 }); K.todos({ t: 'fx', f: 'terra', x: +a.x, z: +a.z }); return; }
-  if (a.a === 'despeja') { if (c.by !== pid || !c.tc) return; const x = +a.x, z = +a.z; if (c.k === 'cacamba') { const h = monte(x, z, 1.7, .3); if (typeof h !== 'string') for (const j in h) mu('tr', j, h[j]); mu('car', id, { ...c, tc: c.tc - 1, ba: +a.ba || 0 }); K.todos({ t: 'fx', f: 'terra', x, z }); return; }
+  if (a.a === 'escava') { if (c.by !== pid || c.tc) return; const h = monte(+a.x, +a.z, 1.45, -.5); if (typeof h === 'string') return ruim(h); for (const j in h) mu('tr', j, h[j]); revira(+a.x, +a.z, 3.2); mu('car', id, { ...c, tc: 1 }); K.todos({ t: 'fx', f: 'terra', x: +a.x, z: +a.z }); return; }
+  if (a.a === 'despeja') { if (c.by !== pid || !c.tc) return; const x = +a.x, z = +a.z; if (c.k === 'cacamba') { const h = monte(x, z, 1.7, .3); if (typeof h !== 'string') { for (const j in h) mu('tr', j, h[j]); revira(x, z, 3.1); } mu('car', id, { ...c, tc: c.tc - 1, ba: +a.ba || 0 }); K.todos({ t: 'fx', f: 'terra', x, z }); return; }
     for (const o in S.car) { const t = S.car[o]; if (t.k !== 'cacamba') continue; const v = vis(o), dx = x - v.x, dz = z - v.z, X = dx * Math.cos(v.r) - dz * Math.sin(v.r), Z = dx * Math.sin(v.r) + dz * Math.cos(v.r); if (Math.abs(X) < 1.9 && Z > -3.2 && Z < 2) { if ((t.tc || 0) >= VEI.cacamba.terra) return ruim('A caçamba está cheia'); mu('car', o, { ...t, tc: (t.tc || 0) + 1 }); mu('car', id, { ...c, tc: 0 }); K.todos({ t: 'fx', f: 'terra', x: t.x, z: t.z }); K.avisa(pid, { t: 'toast', s: 'Terra na caçamba: ' + ((t.tc || 0) + 1) + ' de ' + VEI.cacamba.terra }); return; } }
-    const h = monte(x, z, 1.5, .45); if (typeof h === 'string') return ruim(h); for (const j in h) mu('tr', j, h[j]); mu('car', id, { ...c, tc: 0 }); K.todos({ t: 'fx', f: 'terra', x, z }); return; }
+    const h = monte(x, z, 1.5, .45); if (typeof h === 'string') return ruim(h); for (const j in h) mu('tr', j, h[j]); revira(x, z, 2.9); mu('car', id, { ...c, tc: 0 }); K.todos({ t: 'fx', f: 'terra', x, z }); return; }
 }
+// chão mexido pela máquina: sai o mato e fica a terra marrom
+function revira(x, z, r) { K.limpa(x, z, r); const S = M.S; for (let Z = Math.floor(z - r); Z <= z + r; Z++) for (let X = Math.floor(x - r); X <= x + r; X++) { const i = Z * W + X; if (Math.hypot(X + .5 - x, Z + .5 - z) <= r && S.sol[i] !== 3 && viaC[i] < 2 && !S.piso[i] && !S.pl[i] && !coluna(i).length) K.mu('sol', i, 3); } }
 export function podeCarro(k, x, z, r) { const q = VEI[k], R = q.l / 2, n = 4; if (x < 6 || z < 6 || x > W - 6 || z > W - 6) return 'Longe demais'; for (let i = 0; i < n; i++) { const t = q.tras + R * .8 + (q.frente - q.tras - R * 1.6) * i / (n - 1), X = x + Math.sin(r) * t, Z = z + Math.cos(r) * t; if (alt(X, Z) < .1 && !ponteEm(X, Z) && tabu(X, Z) == null) return 'Precisa ser em terra'; if (bate(X, Z, R * .8, 4, chao(X, Z)) || CARB.f(X, Z, R * .9)) return 'Sem espaço aqui'; } return ''; }
 
 /* ---- dirigir ---- */
@@ -138,7 +140,7 @@ export function painelCarga(id) { tampaDe(id, 1); const U = K.ui, q = VEI[M.S.ca
 export function painelBichos(id) { tampaDe(id, 1); const U = K.ui, q = VEI[M.S.car[id].k]; const f = () => { const c = M.S.car[id]; if (!c) return U.fecha(); const v = vis(id); U.abre('Carretinha de bicho', C => { const l = c.an || []; C.appendChild(el('p', '', l.length + ' de ' + q.bichos + ' bichos.')); l.forEach((b, n) => U.bot(C, 'Soltar ' + BICHOS[b.k].n.toLowerCase(), () => { K.pede({ a: 'soltabicho', i: id, n }); U.depois(f); }, 'larga cheia')); const pe = Object.values(K.J.bichos).filter(b => b.own && M.S.bic[b.id] && !b.den && Math.hypot(b.x - v.x, b.z - v.z) < 9); if (l.length < q.bichos) pe.slice(0, 8).forEach(b => U.bot(C, 'Colocar ' + BICHOS[b.k].n.toLowerCase() + (b.i < CRESCE ? ' (filhote)' : ''), () => { K.pede({ a: 'poebicho', i: id, b: b.id }); U.depois(f); }, 'larga')); if (!pe.length && !l.length) C.appendChild(el('p', 'dica', 'Traga um bicho domado para perto: toque nele e em Vir comigo.')); if (!c.rb) U.bot(C, 'Guardar a carretinha (desmontar)', b => { if (!b.ok) { b.ok = 1; b.textContent = 'Toque de novo para desmontar'; return; } K.pede({ a: 'tiracarro', i: id }); U.fecha(); }, 'larga'); }, { fica: 1, sai: () => tampaDe(id, 0) }); }; f(); }
 
 /* ---- mensagens dos outros ---- */
-export function chegou(m, de) { const c = M.S.car[m.i]; if (!c || c.by !== de) return; const v = vis(m.i); v.tx = m.x; v.tz = m.z; v.tr = m.r; v.tv = m.v; v.w = m.w; v.rpm = m.q; v.fr = m.b & 1; v.re = m.b & 2; v.hid = m.b & 4 ? .3 : 0; if (m.ba != null) c.ba = m.ba; if (m.ar) c.ar = m.ar; c.x = m.x; c.z = m.z; c.r = m.r; }
+export function chegou(m, de) { const c = M.S.car[m.i]; if (!c || (c.by !== de && !/^np/.test(c.by))) return; const v = vis(m.i); v.tx = m.x; v.tz = m.z; v.tr = m.r; v.tv = m.v; v.w = m.w; v.rpm = m.q; v.fr = m.b & 1; v.re = m.b & 2; v.hid = m.b & 4 ? .3 : 0; if (m.ba != null) c.ba = m.ba; if (m.ar) c.ar = m.ar; c.x = m.x; c.z = m.z; c.r = m.r; }
 
 /* ---- desenho e molas ---- */
 const G = {}, cor = new THREE.Color(), mFar = new THREE.MeshBasicMaterial({ color: 0xfff6dc, toneMapped: false }), mVer = new THREE.MeshBasicMaterial({ color: 0xff2a1a, toneMapped: false }), mAmb = new THREE.MeshBasicMaterial({ color: 0xffa01c, toneMapped: false }), mBra = new THREE.MeshBasicMaterial({ color: 0xf4f6ff, toneMapped: false }), gL = new THREE.SphereGeometry(1, 10, 7); let facho, fachoG;

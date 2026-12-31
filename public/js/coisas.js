@@ -1,13 +1,13 @@
 /* Coisas de casa: energia, luz, televisão, som, balde, isqueiro e os botões de cada móvel novo. */
 import * as THREE from './three.min.js';
 import { W, CHAO, ITENS, PECAS } from './config.js';
-import { M, clamp, alt, doce, dim, objEm } from './mundo.js';
+import { M, clamp, alt, doce, enxuto, dim, objEm } from './mundo.js';
 import { cena } from './cena.js';
 import { K } from './carros.js';
 import { TELA } from './modloja.js';
 import { som, instr, volEm as ouve } from './som.js';
 import { abreLoja, acaoLoja, ageLoja } from './loja.js';
-import { agePronta, ageBanco, painelBanco, cura } from './prontas.js'; import { jogo, instrumento, estudio, rotuloMesa, mesaChao } from './jogos.js';
+import { agePronta, ageBanco, painelBanco, cura } from './prontas.js'; import { ageNp, acaoNp } from './moradores.js'; import { jogo, instrumento, estudio, rotuloMesa, mesaChao } from './jogos.js';
 /* ---- energia: placa solar alimenta tudo em volta; postes levam mais longe. A bateria da placa segura a noite ---- */
 export const EN = { on: new Set(), tv: [], cx: [], n: 0 }; let fios = null; const AL = 26, SERVE = 11;
 const meio = (i, o) => { const [w, h] = dim(o); return [i % W + w / 2, (i / W | 0) + h / 2]; };
@@ -39,18 +39,18 @@ export function botaoDe(k, o) {
     case 'console': return ['Jogar videogame', () => { if (semLuz(k)) return; let ok = 0; for (const i in M.S.obj) { const q = M.S.obj[i]; if (q.k === 'tv' && Math.hypot(i % W - k % W, (i / W | 0) - (k / W | 0)) < 6) { ok = 1; if (!q.li) K.pede({ a: 'liga', i: +i }); } } if (!ok) return K.toast('Ponha uma televisão perto do videogame', null, 'nao'); jogo('console', k); }];
     case 'sinuca': return [rotuloMesa(k) || 'Jogar sinuca', () => jogo('sinuca', k)]; case 'mesaJogo': return [rotuloMesa(k) || 'Jogar', () => jogo('mesa', k)]; case 'bateria': return ['Tocar bateria', () => instrumento('bateria', k)]; case 'teclado': return ['Tocar teclado', () => semLuz(k) || instrumento('teclado', k)]; case 'violaoP': return ['Tocar violão', () => instrumento('violao', k)]; case 'guitarraP': return ['Tocar guitarra', () => instrumento('guitarra', k)];
     case 'mesaSom': return ['Gravar batida', () => semLuz(k) || estudio(+k)]; case 'microfone': return ['Cantar', () => K.fala('♪ Lá lá lá ♪')]; case 'poco': case 'filtro': if (mao() === 'balde') return ['Encher balde', () => K.pede({ a: 'balde', m: 'enche' })];
-    case 'caixaE': case 'cofre': return ['Usar o banco', painelBanco]; case 'maca': return ['Deitar e curar', cura];
+    case 'caixaE': case 'cofre': return ['Usar o banco', painelBanco]; case 'maca': return ['Deitar e curar', cura]; case 'mesaVenda': return ['Comprar veículo', () => abreLoja(6)]; case 'fonte': return ['Beber água', () => K.pede({ a: 'fonte' })];
   } return null;
 }
 const mao = () => K.eu.barra && K.inv()[K.eu.barra[K.eu.sel]] > 0 ? K.eu.barra[K.eu.sel] : null;
 /* ---- botão do item que está na mão ---- */
 export function acaoMao(frente) {
-  const k = mao(), q = k && ITENS[k]; const lj = acaoLoja(); if (lj) return lj; const mc = mesaChao(); if (mc) return mc; if (!q) return null; const e = K.eu; if (e.nada || e.mont) return null;
+  const k = mao(), q = k && ITENS[k]; const lj = acaoLoja(); if (lj) return lj; const np = acaoNp(); if (np) return np; const mc = mesaChao(); if (mc) return mc; if (!q) return null; const e = K.eu; if (e.nada || e.mont) return null;
   if (q.casa) return { s: 'Colocar ' + q.n.toLowerCase(), f: () => K.ui.poeItem(q.casa) }; if (k === 'violao' || k === 'guitarra') return { s: 'Tocar', f: () => instrumento(k) }; if (k === 'domino' || k === 'cartas') { const [x, z] = frente(1), O = objEm((z | 0) * W + (x | 0)); return O && O[1] ? null : { s: 'Jogar', f: () => { const c = (z | 0) * W + (x | 0); if (alt(x, z) < .2) return K.toast('Procure um lugar seco', null, 'nao'); jogo(k, 1e6 + c); } }; }
-  if (k === 'balde' || k === 'baldeA') { const [x, z] = frente(1.3), i = (z | 0) * W + (x | 0), ag = alt(x, z) < -.05; if (k === 'balde') return ag ? { s: 'Encher balde', f: () => doce(x, z) ? K.pede({ a: 'balde', m: 'enche' }) : K.toast('Água do mar é salgada. Procure lago, rio ou poço', null, 'nao') } : null; let pl = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (M.S.pl[i + b * W + a]) pl = 1; if (pl) return { s: 'Regar', f: () => K.pede({ a: 'balde', m: 'rega', i }) }; const O = objEm(i); return O && O[1] && O[1].k !== 'fogueira' ? null : { s: 'Beber do balde', f: () => K.pede({ a: 'balde', m: 'bebe' }) }; } return null;
+  if (k === 'balde' || k === 'baldeA') { const [x, z] = frente(1.3), i = (z | 0) * W + (x | 0), ag = alt(x, z) < -.05 && !enxuto(x, z); if (k === 'balde') return ag ? { s: 'Encher balde', f: () => doce(x, z) ? K.pede({ a: 'balde', m: 'enche' }) : K.toast('Água do mar é salgada. Procure lago, rio ou poço', null, 'nao') } : null; let pl = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (M.S.pl[i + b * W + a]) pl = 1; if (pl) return { s: 'Regar', f: () => K.pede({ a: 'balde', m: 'rega', i }) }; const O = objEm(i); return O && O[1] && O[1].k !== 'fogueira' ? null : { s: 'Beber do balde', f: () => K.pede({ a: 'balde', m: 'bebe' }) }; } return null;
 }
 export function ageCoisa(pid, a, p) {
-  const S = M.S, i = a.i | 0, o = S.obj[i], I = K.inv(pid); if (a.a === 'compra' || a.a === 'poeloja' || a.a === 'tiraloja') return ageLoja(pid, a); if (a.a === 'pronta') return agePronta(pid, a); if (a.a === 'banco') return ageBanco(pid, a);
+  const S = M.S, i = a.i | 0, o = S.obj[i], I = K.inv(pid); if (a.a === 'compra' || a.a === 'poeloja' || a.a === 'tiraloja') return ageLoja(pid, a); if (a.a === 'pronta') return agePronta(pid, a); if (a.a === 'poenp' || a.a === 'np') return ageNp(pid, a, p); if (a.a === 'fonte') return K.avisa(pid, { t: 'en', come: 0, bebe: 60 }); if (a.a === 'banco') return ageBanco(pid, a);
   if (a.a === 'liga') { if (!o || !(PECAS[o.k].en || o.k === 'vela')) return; if (o.k === 'vela' && !o.li && !(I.isqueiro > 0)) return; K.mu('obj', i, { ...o, li: o.k === 'luminaria' ? (o.li === 0 ? 1 : 0) : o.li ? 0 : 1 }); K.todos({ t: 'som', k: 'clique', x: p.x, z: p.z }); return; }
   if (a.a === 'grava') { if (o && o.k === 'mesaSom' && typeof a.st === 'string' && /^[.x0-9|]{10,100}$/.test(a.st)) K.mu('obj', i, { ...o, st: a.st }); return; }
   if (a.a === 'balde') { const som = s => K.avisa(pid, { t: 'toast', ...s }); if (a.m === 'enche') { if (!(I.balde > 0)) return; K.mInv(pid, 'balde', -1); K.mInv(pid, 'baldeA', 1); som({ s: 'Balde cheio', k: 'baldeA', som: 'agua' }); } else if (I.baldeA > 0) { if (a.m === 'rega') { let n = 0; for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) { const j = i + b * W + c, l = S.pl[j]; if (l && !(l.rg > S.t)) { n++; K.mu('pl', j, { ...l, t: l.t - PECAS[l.k].dur * .22, rg: S.t + 90 }); } } if (!n) return som({ s: 'Já está molhado. Espere um pouco', som: 'nao' }); som({ s: 'Regou ' + n + (n > 1 ? ' plantas' : ' planta') + '. Crescem mais rápido', som: 'agua' }); } else K.avisa(pid, { t: 'en', come: 0, bebe: 45 }); K.mInv(pid, 'baldeA', -1); K.mInv(pid, 'balde', 1); } }

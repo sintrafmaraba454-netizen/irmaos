@@ -1,6 +1,6 @@
 /* Estradas, trilhas, terra capinada e terreno mexido.
    M.S.vias[id] = [tipo, largura, x1, z1, x2, z2, giro]: giro é quanto a direção vira do começo ao fim (0 ou sem nada = reta). Tipo 4 é ponte de concreto e guarda também a altura das duas pontas em v[7] e v[8].
-   M.S.sol[casa] = 1 terra limpa, 2 terra arada; M.S.tr[canto] = altura nova do terreno */
+   M.S.sol[casa] = 1 terra limpa, 2 terra arada, 3 terra mexida (marrom); M.S.tr[canto] = altura nova do terreno */
 import { W, CHAO, NAT } from './config.js';
 import { M, G1, rel, natEm, nat, viaC, occ, tap, coluna, clamp, mix, sm, alt, LOJ, PONTE, tabu } from './mundo.js';
 export const VIA = { trilha: 1, estrada: 2, asfalto: 3, ponteRio: 4 }, NOMEVIA = ['', 'trilha', 'estrada', 'asfalto', 'ponteRio'];
@@ -26,7 +26,7 @@ const cod = s => clamp((s / 4 + .5) * 255, 0, 255) | 0;
 export function pinta() {
   PONTE.n++; const S = M.S; viaC.fill(0); for (let i = 0; i < tinta.length; i += 4) { tinta[i] = tinta[i + 1] = tinta[i + 2] = 0; tinta[i + 3] = 255; } const me = {};
   PONTE.l = []; for (const id in S.vias) { const v = S.vias[id]; if (v[0] === 4) { const g = medeVia(v), p = { id, w: v[1], L: g.L, x: v[2], z: v[3], s: Math.sin(g.h), c: Math.cos(g.h), h: g.h, h1: v[7], h2: v[8], cam: Math.min(1.7, g.L * .045) }; p.pil = []; const n = Math.max(1, Math.round(g.L / 7.5)); for (let k = 1; k < n; k++) p.pil.push(g.L * k / n); PONTE.l.push(p); cada(v, v[1] / 2, (x, z, i) => { if (dist(x + .5, z + .5, v)[0] < v[1] / 2 + .3) viaC[i] = 3; }); continue; } cada(v, v[1] / 2 + 2.5, (x, z, i) => { const [d, , l] = dist(x + .5, z + .5, v), s = v[1] / 2 - d; if (s < -2) return; const c = i * 4 + (v[0] === 3 ? 1 : 0); tinta[c] = Math.max(tinta[c], cod(s)); const p = s + v[0] * 10; if (me[i] == null || p > me[i]) { me[i] = p; tinta[i * 4 + 3] = v[0] === 1 ? 255 : clamp(128 + l * 31, 0, 250); } if (s > -.25) viaC[i] = Math.max(viaC[i], v[0]); }); }
-  for (const i in S.sol) { tinta[i * 4] = Math.max(tinta[i * 4], cod(.85)); if (S.sol[i] === 2) tinta[i * 4 + 2] = 255; }
+  for (const i in S.sol) { tinta[i * 4] = Math.max(tinta[i * 4], cod(.85)); if (S.sol[i] > 1) tinta[i * 4 + 2] = S.sol[i] === 2 ? 255 : 215; }
 }
 const obraEm = i => { const S = M.S; return LOJ.veta(i) || S.piso[i] || S.pl[i] || occ[i] || tap[i] || S.par[i * 2] || S.par[i * 2 + 1] || coluna(i).some(b => b[1] !== 'ponte' && b[0] < 5); };
 const mexe = v => { const x = v % G1, z = v / G1 | 0; for (const [a, b] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) { const i = (z + b) * W + x + a; if (viaC[i] > 1 || obraEm(i)) return false; } return true; };

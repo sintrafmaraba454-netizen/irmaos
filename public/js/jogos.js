@@ -5,21 +5,23 @@ import { K } from './carros.js';
 import { som, instr } from './som.js';
 import { M } from './mundo.js';
 import { tocaPasso } from './coisas.js';
+import { em } from './som.js';
 import { MESAS, PA, NCHAO, CORES as CO, SIMB as SI2, PINTAS as PT, onde, entraPalco, saiPalco, viraMusico, nota, gentena } from './palco.js';
+export const ehNp = id => /^np/.test(id); // morador da ilha sentado na mesa
 const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; }, emb = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
 let P = null, rel = 0; const U = () => K.ui, NOME = { domino: 'dominó', cartas: 'cartas', sinuca: 'sinuca' }, LUG = { domino: 4, cartas: 4, sinuca: 2 }, ORD = { 2: [0, 1], 4: [0, 2, 1, 3] }, REG = {};
 
 /* ---- entrar, esperar e sair ---- */
-const nomes = e => e.as.filter(a => a.id && a.id !== K.eu.id).map(a => a.n).join(' e ');
-export const rotuloMesa = i => { const m = MESAS[i]; return m && gentena(m.e) ? (m.e.as.every(a => a.id) ? 'Mesa cheia' : 'Jogar ' + NOME[m.g] + ' com ' + nomes(m.e)) : null; };
+const nomes = e => e.as.filter(a => a.id && a.id !== K.eu.id).map(a => a.n).join(', ').replace(/, ([^,]*)$/, ' e $1');
+export const rotuloMesa = i => { const m = MESAS[i]; return m && gentena(m.e) ? (m.e.as.every(a => a.id && !ehNp(a.id)) ? 'Mesa cheia' : 'Jogar ' + NOME[m.g] + ' com ' + nomes(m.e)) : null; };
 export function mesaChao() { const e = K.eu; if (e.jg) return null; for (const i in MESAS) if (+i >= NCHAO) { const o = onde(i), t = o && rotuloMesa(i); if (t && Math.hypot(o.x - e.x, o.z - e.z) < 2.4) return { s: t, f: () => jogo(MESAS[i].g, i) }; } return null; }
 export function jogo(g, i) {
-  if (g === 'console') return menuConsole(); i = +i; const m = MESAS[i]; if (m && gentena(m.e)) { g = m.g; if (m.e.as.every(a => a.id && a.id !== K.eu.id)) return K.toast('A mesa está cheia. Espere alguém sair', null, 'nao'); }
+  if (g === 'console') return menuConsole(); i = +i; const m = MESAS[i]; if (m && gentena(m.e)) { g = m.g; if (m.e.as.every(a => a.id && a.id !== K.eu.id && !ehNp(a.id))) return K.toast('A mesa está cheia. Espere alguém sair', null, 'nao'); }
   if (g === 'mesa') return U().abre('Mesa de jogos', c => { U().bot(c, 'Dominó', () => jogo('domino', i), 'larga cheia'); U().bot(c, 'Cartas das Cores', () => jogo('cartas', i), 'larga cheia'); c.appendChild(el('p', 'dica', 'De 2 a 4 pessoas da ilha. Quem chegar perto da mesa pode sentar e jogar junto.')); });
-  larga(); P = { i, g, e: null, mestre: 0, sel: -1, ag: m && gentena(m.e) ? 2.5 : .6, tj: 0, tp: 0, sm: 0 }; K.eu.jg = [g, i, 0]; entraPalco(0); PA.i = i; PA.sai = larga; if (g === 'sinuca') { SI.an = null; SI.prende(); } K.manda({ t: 'jq', i, g }); tela(); clearInterval(rel); tu = Date.now(); rel = setInterval(tique, 100);
+  larga(); if (m && m.e && m.e.ho === 'vl') return assume(g, i, m.e); P = { i, g, e: null, mestre: 0, sel: -1, ag: m && gentena(m.e) ? 2.5 : .6, tj: 0, tp: 0, sm: 0 }; K.eu.jg = [g, i, 0]; entraPalco(0); PA.i = i; PA.sai = larga; if (g === 'sinuca') { SI.an = null; SI.prende(); } K.manda({ t: 'jq', i, g }); tela(); clearInterval(rel); tu = Date.now(); rel = setInterval(tique, 100);
 }
 const eu = () => P && P.e ? P.e.as.findIndex(a => a.id === K.eu.id) : -1;
-const senta = (e, id, n) => { if (e.as.some(a => a.id === id)) return 1; const k = ORD[e.as.length].find(k => !e.as[k].id); if (k == null) return 0; e.as[k] = { id, n }; e.pt[k] = 0; e.jo[k] = 0; e.m[k] = []; if (e.tr) { e.tr = 0; e.on = 0; } e.fim = ''; e.lg = n + ' sentou na mesa'; return 1; };
+const senta = (e, id, n) => { if (e.as.some(a => a.id === id)) return 1; let k = ORD[e.as.length].find(k => !e.as[k].id); if (k == null && !ehNp(id)) { k = ORD[e.as.length].slice().reverse().find(k => ehNp(e.as[k].id)); if (k != null && e.on && e.jo[k]) { e.on = 0; e.fim = ''; } } if (k == null) return 0; e.as[k] = { id, n }; e.pt[k] = 0; e.jo[k] = 0; e.m[k] = []; if (e.tr) { e.tr = 0; e.on = 0; } e.fim = ''; e.lg = n + ' sentou na mesa'; return 1; };
 function comeca() { const n = LUG[P.g], e = { ho: K.eu.id, as: Array.from({ length: n }, () => ({ id: '', n: '' })), jo: Array(n).fill(0), pt: Array(n).fill(0), m: Array.from({ length: n }, () => []), c: [], mt: [], vez: 0, on: 0, lg: '', fim: '', v: 0 }; if (P.g === 'sinuca') e.b = bolas0(); senta(e, K.eu.id, K.eu.n); e.lg = ''; P.e = e; P.mestre = 1; P.ag = 0; envia(); K.manda({ t: 'jc', i: P.i, g: P.g, n: K.eu.n }); tela(); }
 const poeM = (i, g, e, tac) => { const m = MESAS[i] && MESAS[i].g === g ? MESAS[i] : (MESAS[i] = { g }); m.e = e; m.t = Date.now(); if (tac) m.tac = { ...tac, t: 0, s: e.vez, x: tac.b[0][0], y: tac.b[0][1] }; return m; };
 const envia = tac => { P.e.v = (P.e.v || 0) + 1; P.tm = 0; poeM(P.i, P.g, P.e, tac); K.manda({ t: 'jg', i: P.i, g: P.g, e: P.e, ...(tac ? { tac } : {}) }); };
@@ -34,21 +36,39 @@ export function chegaJogo(m, de) { // mensagens dos outros celulares
   const i = +m.i, g = m.g; if (!(i > 0)) return; const o = K.J.outros[de], n = o ? o.n : 'Jogador'; if (m.t === 'jc') { if (NOME[g] && !K.eu.jg) K.toast(n + ' sentou para jogar ' + NOME[g] + '. Chegue perto para jogar junto', null, 'missao'); return; }
   if (m.t === 'jm') { const z = MESAS[i]; if (z && isFinite(m.a)) z.mira = { a: +m.a, f: +m.f || .5 }; return; } const meu = P && P.i === i;
   if (m.t === 'jg') { if (m.fim) { if (!meu) delete MESAS[i]; return; } if (!vale(m.e, g)) return; if (meu && P.mestre && de > K.eu.id && m.e.ho === de) return; const a = meu ? P.e : null; poeM(i, g, m.e, m.tac); if (!meu) return; if (P.g !== g) { P.g = g; if (g === 'sinuca') SI.prende(); } P.e = m.e; P.mestre = m.e.ho === K.eu.id ? 1 : 0; P.ag = 0; P.sm = 0; if (g === 'sinuca') SI.chega(a, m.e, m.tac); if (!a || a.v !== m.e.v || P.passou) { if (a && m.e.on && m.e.lg !== a.lg) som(g === 'domino' ? 'madeira' : 'clique', .7); if (!m.e.on || m.e.vez !== eu()) P.sel = -1; tela(); } return; }
-  if (!meu || !P.mestre || !P.e) return; if (m.t === 'jq') { const ja = P.e.as.some(a => a.id === de); if (ja || senta(P.e, de, n)) { if (!ja) som('missao', .5); if (P.g === 'sinuca' && !ja && gentena(P.e) === 2) { SI.an = null; P.e.on = 0; inicia(); } else { envia(); tela(); } } else envia(); return; }
-  if (m.t === 'jp') { if (m.sai) { tira(de); envia(); tela(); return; } if (m.ini) return inicia(); const s = P.e.as.findIndex(a => a.id === de); if (s >= 0 && s === P.e.vez && P.e.on) faz(s, m.m); }
+  if (m.t === 'jq' && !meu && K.J.dono && MESAS[i] && MESAS[i].e.ho === 'vl' && o) { const e = MESAS[i].e; if (senta(e, de, n)) { e.ho = de; e.v++; manda1(i); } return; } if (!meu || !P.mestre || !P.e) return; if (m.t === 'jq' && ehNp(m.np || '')) { if (senta(P.e, m.np, String(m.nn).slice(0, 18))) { envia(); tela(); } return; } if (m.t === 'jq') { const ja = P.e.as.some(a => a.id === de); if (ja || senta(P.e, de, n)) { if (!ja) som('missao', .5); if (P.g === 'sinuca' && !ja && gentena(P.e) === 2) { SI.an = null; P.e.on = 0; inicia(); } else { envia(); tela(); } } else envia(); return; }
+  if (m.t === 'jp') { if (m.sai) { tira(de); envia(); tela(); return; } if (m.ini) return inicia(); const s = P.e.as.findIndex(a => a.id === de && !ehNp(de)); if (s >= 0 && s === P.e.vez && P.e.on) faz(s, m.m); }
 }
 export function larga() {
-  if (P) { const p = P; P = null; clearInterval(rel); if (p.e && p.mestre) { const q = p.e.as.find(a => a.id && a.id !== K.eu.id); if (q) { P = p; tira(K.eu.id); P = null; p.e.ho = q.id; p.e.v++; poeM(p.i, p.g, p.e); K.manda({ t: 'jg', i: p.i, g: p.g, e: p.e }); } else { delete MESAS[p.i]; K.manda({ t: 'jg', i: p.i, g: p.g, fim: 1 }); } } else K.manda({ t: 'jp', i: p.i, g: p.g, sai: 1 }); K.ctl = null; }
+  if (P) { const p = P; P = null; clearInterval(rel); if (p.e && p.mestre) { const q = p.e.as.find(a => a.id && a.id !== K.eu.id && !ehNp(a.id)) || p.e.as.find(a => ehNp(a.id)); if (q) { P = p; tira(K.eu.id); P = null; p.e.ho = ehNp(q.id) ? 'vl' : q.id; p.e.v++; poeM(p.i, p.g, p.e); K.manda({ t: 'jg', i: p.i, g: p.g, e: p.e }); } else { delete MESAS[p.i]; K.manda({ t: 'jg', i: p.i, g: p.g, fim: 1 }); } } else K.manda({ t: 'jp', i: p.i, g: p.g, sai: 1 }); K.ctl = null; }
   saiPalco();
 }
 function pede(m) { if (!P || !P.e || !P.e.on || eu() !== P.e.vez) return; if (P.mestre) faz(eu(), m); else K.manda({ t: 'jp', i: P.i, g: P.g, m }); }
 function faz(s, m) { if (REG[P.g].joga(P.e, s, m)) { P.e.ult = s; envia(); som(P.g === 'domino' ? 'madeira' : 'clique', .7); tela(); } }
 let tu = 0; function tique() {
   if (!P) return clearInterval(rel); const ag = Date.now(), dt = Math.min(1, (ag - tu) / 1000 || .1); tu = ag; if (P.ag > 0) { if ((P.ag -= dt) <= 0 && !P.e) comeca(); return; } if (!P.e) return; if (!onde(P.i)) { K.toast('A mesa foi tirada'); return U().fecha(); } if (P.g === 'sinuca' && ag - SI.uq > 400) SI.passa(dt); const O = K.J.outros;
-  if (P.mestre) { P.tm = (P.tm || 0) + dt; let m = 0; for (const a of P.e.as) if (a.id && a.id !== K.eu.id && !O[a.id]) { if ((P.sm += dt) > 2.5) { tira(a.id); m = 1; } } if (P.e.as.every(a => !a.id || a.id === K.eu.id || O[a.id])) P.sm = 0; if (m) { envia(); tela(); } else if (P.tm > 4 && !SI.an) { P.tm = 0; poeM(P.i, P.g, P.e); K.manda({ t: 'jg', i: P.i, g: P.g, e: P.e }); } return; }
+  if (P.mestre) { P.tm = (P.tm || 0) + dt; let m = 0; for (const a of P.e.as) if (a.id && a.id !== K.eu.id && !O[a.id] && !ehNp(a.id)) { if ((P.sm += dt) > 2.5) { tira(a.id); m = 1; } } if (P.e.as.every(a => !a.id || a.id === K.eu.id || O[a.id] || ehNp(a.id))) P.sm = 0; if (P.e.on && P.g !== 'sinuca' && ehNp(P.e.as[P.e.vez].id)) { if ((P.tv = (P.tv ?? 2) - dt) <= 0) { P.tv = 1.4 + Math.random() * 1.6; const s = P.e.vez; faz(s, pensa(P.g, P.e, s)); return; } } else P.tv = 1.6; if (m) { envia(); tela(); } else if (P.tm > 4 && !SI.an) { P.tm = 0; poeM(P.i, P.g, P.e); K.manda({ t: 'jg', i: P.i, g: P.g, e: P.e }); } return; }
   if (P.e.ho !== K.eu.id && !O[P.e.ho]) { P.sm += dt; if (P.sm > 3) { const f = P.e.as.find(a => a.id && a.id !== P.e.ho && (a.id === K.eu.id || O[a.id])); if (f && f.id === K.eu.id) { const v = P.e.ho; P.e.ho = K.eu.id; P.mestre = 1; P.sm = 0; tira(v); envia(); tela(); } } } else P.sm = 0; if (eu() < 0 && (P.tj += dt) > 1.5) { P.tj = 0; K.manda({ t: 'jq', i: P.i, g: P.g }); }
 }
 
+/* ---- velhinhos: jogam sozinhos quando não tem ninguém e jogam com quem sentar. Quem manda na mesa só deles (e.ho = 'vl') é o dono da sala ---- */
+const manda1 = i => { const z = MESAS[i]; z.t = Date.now(); z.tm = 0; K.manda({ t: 'jg', i: +i, g: z.g, e: z.e }); };
+export function pensa(g, e, s) { // a jogada de um velhinho
+  const h = e.m[s]; if (g === 'domino') { let m = null, mv = -1; h.forEach((p, k) => { const l = lados(e, p); if (!l.length) return; const v = p[0] + p[1] + (p[0] === p[1] ? 7 : 0); if (v > mv) { mv = v; m = { k, d: l[Math.random() * l.length | 0] }; } }); return m || {}; }
+  let k = h.findIndex(c => c[0] !== 'x' && serveC(e, c)); if (k < 0) k = h.findIndex(c => serveC(e, c)); if (k < 0) return { c: 1 }; const n = { r: 0, b: 0, g: 0, y: 0 }; h.forEach(c => { if (c[0] in n) n[c[0]]++; }); return { k, cor: Object.keys(n).sort((a, b) => n[b] - n[a])[0] };
+}
+export function sentaNp(i, g, id, n) { // morador quer sentar
+  const z = MESAS[i]; if (z && gentena(z.e) && z.e.ho !== 'vl') { if (z.g === 'sinuca' || z.e.as.every(a => a.id)) return; if (P && P.i === +i && P.mestre && P.e) { if (senta(P.e, id, n)) { envia(); tela(); } } else K.manda({ t: 'jq', i: +i, g: z.g, np: id, nn: n }); return; }
+  if (!z || !gentena(z.e)) { const l = LUG[g]; poeM(i, g, { ho: 'vl', as: Array.from({ length: l }, () => ({ id: '', n: '' })), jo: Array(l).fill(0), pt: Array(l).fill(0), m: Array.from({ length: l }, () => []), c: [], mt: [], vez: 0, on: 0, lg: '', fim: '', v: 0 }); } const e = MESAS[i].e; if (senta(e, id, n)) { e.v++; manda1(i); }
+}
+export function levantaNp(i, id) { const z = MESAS[i]; if (!z || !z.e) return; if (P && P.i === +i && P.mestre && P.e) { tira(id); envia(); tela(); return; } if (z.e.ho !== 'vl') return; const p = P; P = { g: z.g, e: z.e }; tira(id); P = p; z.e.v++; manda1(i); if (!gentena(z.e)) { delete MESAS[i]; K.manda({ t: 'jg', i: +i, g: z.g, fim: 1 }); } }
+export function mesasNp(dt, conta) { // só no dono da sala
+  for (const i in MESAS) { const z = MESAS[i], e = z.e; if (!e || e.ho !== 'vl') continue; z.t = Date.now(); z.tm = (z.tm || 0) + dt; if (z.tm > 4) manda1(i); z.tv = (z.tv ?? 3) - dt; if (z.tv > 0) continue;
+    if (!e.on) { z.tv = 5; if (gentena(e) < 2) continue; e.jo = e.as.map(a => a.id ? 1 : 0); e.on = 1; e.fim = ''; e.ult = -1; e.tr = 0; REG[z.g].da(e); if (z.g !== 'domino') e.vez = prox(e, Math.random() * e.jo.length | 0); z.tv = 2.5; e.v++; manda1(i); continue; }
+    const s = e.vez, id = e.as[s].id; z.tv = 1.8 + Math.random() * 2.2; if (!ehNp(id)) { e.on = 0; continue; } if (REG[z.g].joga(e, s, pensa(z.g, e, s))) { e.ult = s; e.v++; const o = onde(i); if (o) em(z.g === 'domino' ? 'madeira' : 'clique', o.x, o.z, 14); conta(id, e); if (!e.on) z.tv = 9; manda1(i); } }
+}
+// uma pessoa senta na mesa dos velhinhos e passa a mandar na partida. Com a mesa cheia, um deles dá o lugar
+function assume(g, i, e0) { const e = JSON.parse(JSON.stringify(e0)); if (!senta(e, K.eu.id, K.eu.n)) return K.toast('A mesa está cheia', null, 'nao'); e.on = 0; e.fim = ''; e.c = []; e.m = e.m.map(() => []); e.ho = K.eu.id; e.lg = 'Pode sentar, vamos jogar!'; P = { i, g, e, mestre: 1, sel: -1, ag: 0, tj: 0, tp: 0, sm: 0 }; K.eu.jg = [g, i, eu()]; entraPalco(0); PA.i = i; PA.sai = larga; envia(); K.manda({ t: 'jc', i, g, n: K.eu.n }); tela(); clearInterval(rel); tu = Date.now(); rel = setInterval(tique, 100); }
 /* ---- a tela fica por cima do jogo, sem tampar as pessoas ---- */
 function moldura(cls, f, o) { // devolve o painel transparente: em cima os botões, no meio dá para arrastar, embaixo o que se usa
   U().abre(null, c => { const t = el('div', 'ptop'), l = el('div', 'pch'), d = el('div', 'pbt'), me = el('div', 'pmeio'), b = el('div', 'pba'), x = el('button', 'fechar', 'X'); x.setAttribute('aria-label', 'Sair'); t.append(l, d); c.append(t, me, b); f({ l, d, me, b, c }); x.onclick = () => { som('clique'); U().fecha(); }; d.appendChild(x); arrasta(me, o.arr); }, { cls: 'palco ' + cls, preso: 1, sai: o.sai });

@@ -1,13 +1,13 @@
 /* O que se ouve em volta: passos, vozes dos bichos, água, vento, fogo, noite e motores. Cada celular calcula o seu. */
 import { W, CHAO, LAGO, NAT, PECAS, BICHOS, CRESCE } from './config.js';
-import { viaC, rio, M, clamp, alt, costa, mata, comodo, coluna, topoB } from './mundo.js';
+import { enxuto, viaC, rio, M, clamp, alt, costa, mata, comodo, coluna, topoB } from './mundo.js';
 import { vista, fogos } from './cena.js'; import { motoresCarro } from './carros.js';
 import { J, eu, noite, hora } from './jogo.js';
 import { som, em, onde, ouve, laco, passo1, abafa } from './som.js';
 const DURO = { ponte: 1, bMadeira: 1, bTora: 1, laje: 1, escada: 1, pilar: 1 };
 export function piso(x, z, py) { // de que é feito o chão onde a pessoa pisa
   const h = alt(x, z), i = (z | 0) * W + (x | 0), S = M.S; for (const b of coluna(i)) if (Math.abs(topoB(b, x, z) - py) < .2) return DURO[b[1]] ? 'p_madeira' : 'p_pedra'; if (S.piso[i]) return { pisoM: 'p_madeira', pisoP: 'p_pedra' }[S.piso[i].k] || 'p_folha'; if (viaC[i] === 3) return 'p_pedra'; if (viaC[i] || S.sol[i]) return 'p_areia';
-  if (h < -.02) return 'p_agua'; if (h > (x < 128 && z < 128 ? 3.4 : 10)) return 'p_pedra'; const d = costa(x, z); if (d < 6.5) return 'p_areia'; return mata(x, z) > .5 ? 'p_folha' : 'p_grama';
+  if (h < -.02 && !enxuto(x, z)) return 'p_agua'; if (h > (x < 128 && z < 128 ? 3.4 : 10)) return 'p_pedra'; const d = costa(x, z); if (d < 6.5) return 'p_areia'; return mata(x, z) > .5 ? 'p_folha' : 'p_grama';
 }
 function passos(p, meu) {
   if (p.x == null) return; const o = meu ? [1, 0] : onde(p.x, p.z, 15); if (!o) return; const k = Math.floor((p.an || 0) / Math.PI), py = p.py ?? alt(p.x, p.z); if (p.kp == null) p.kp = k; const v = o[0] * (meu ? .5 : .75);
