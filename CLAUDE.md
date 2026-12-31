@@ -80,6 +80,15 @@ Em `jogo.js`: `onca()` (sozinha ou mãe, `b.fm` = filhotes, `b.toca`), `filhote(
 ## Veículos
 `modcarros.js` tem os modelos e as medidas (`VEI`); `carros.js` tem direção, marchas, molas, reboque, carga, escavadeira, câmera e painel. `M.S.car[id] = {k, x, z, r, c cor, by motorista, ps carona, f luzes, cg carga, an bichos, rb reboque preso em, tc terra, ba báscula, ar braço}`. Quem dirige calcula o próprio carro e manda `{t:'ca'}` dez vezes por segundo; o resto passa por `pede()` e `ageCarro`. `carros.js` não importa `jogo.js`: recebe o que precisa pelo objeto `K`. `CARB.f` em `mundo.js` é a colisão. A escavadeira usa `monte()` de `estrada.js`. Os motores são sons calculados (`fazLacos` em `som.js`). Nada de marcas reais nos modelos. `bascula()` e `escavar()` fazem tudo com um toque, e `acaoVeiculo()` é o que o ✕ do controle faz em cada veículo. Segurar o freio parado engata a ré; a seta liga sozinha com o volante; `senta()` tira o chapéu e abaixa a pessoa para caber embaixo do teto (`teto()`).
 
+## Motos
+`motoT` e `motoR` em `VEI` têm `moto: 1`, com nomes e desenho do jogo. `gui`, `inc` e `gr` são o eixo do garfo, a inclinação dele e o ponto da mão no guidão. O modelo é em partes: `v_motoX` (corpo), `...G` (guidão, garfo e farol, que giram), `...R` (roda) e `...P` (descanso, só parada). Ela deita na curva por `v.o`, calculado da velocidade e de `v.yr`. `sentaMoto()` usa a pose com juntas de `palco.js` (`posa3`) e põe o capacete.
+
+## Carro dos outros
+Entre uma mensagem `ca` e outra, `segue()` continua o movimento com a velocidade `v` e o giro `y`; `ex`, `ez` e `er` são a diferença para o lugar certo, que some aos poucos. `s` é a hora em que a mensagem saiu, para o atraso que varia na internet não virar tranco. Quem vai de carona usa o mesmo caminho dentro de `dirige()`.
+
+## Acabamentos e casas novas
+`acabamentos()` em `modcidade.js` faz paredes, janelas, portas (`fo` é a folha), arcos, piscina e flores. Peça com `passa` (o `arco`) fecha o cômodo para o telhado, mas dá para atravessar; `comVaranda()` em `cena.js` junta a varanda ao telhado da casa. Cômodo com laje ou telha por cima (nível 4 ou mais) não ganha telhado automático. `empena()` fecha a ponta dos telhados de telha. As casas prontas têm no máximo 12 de largura, para caber em lotes vizinhos, e a porta da frente fica no meio.
+
 ## Paredes finas
 Os blocos de `FINO` (`mundo.js`) ocupam uma casa inteira no mapa, mas são desenhados e batem como parede de 30 cm no meio dela. `formaB(coluna, bloco)` devolve a forma (braços para os vizinhos e cantos cheios), `naForma` diz se um ponto está dentro, e `blocoFino` (`novos.js`) monta o modelo `tipo#forma` na hora. Nada disso é salvo.
 
