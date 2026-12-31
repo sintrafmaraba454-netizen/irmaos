@@ -34,7 +34,10 @@ Um celular da sala (o "dono") calcula o mundo e confere as ações; os outros en
 `M.S.modo` é `'c'` no criativo (vale para a ilha toda; `livre()` em `jogo.js`). No criativo `inv()` devolve tudo liberado e a mochila da sobrevivência fica parada em `M.S.inv`.
 
 ## Modo TV
-`C.tv.v` liga sozinho em TV Android (ou com `?tv=1`): imagem em 720p, menos detalhe ao longe e tela em escala (`T.s`, altura de 540). `html.ctl` mostra as etiquetas dos botões do controle.
+`C.tv.v` liga sozinho em TV Android (ou com `?tv=1`): tela em escala (`T.s`, altura de 540). `html.ctl` mostra as etiquetas dos botões do controle.
+
+## Gráfico leve
+`C.tv.l`: 0 bonito, 1 leve, 2 mínimo. A TV começa no leve e cai para o mínimo sozinha se continuar lenta (`mede()`); no celular a troca é em Pausa, Gráfico. As distâncias ficam em `NV` (`cena.js`). No leve: 540p, 30 quadros por segundo, sem sombra, chão e água simples (`CHAO_LEVE`, `MARL`) e modelos reduzidos por `alivia()`.
 
 ## Aplicativo da TV
 `app-tv/` é um aplicativo Android pequeno que só abre o site em tela cheia (`?tv=1`), com ícone na tela inicial da TV. `app-tv/monta.sh` gera `public/tv.apk`. Como o jogo vem do site, só é preciso montar de novo se mudar o próprio aplicativo ou o endereço. A chave de assinatura não fica no repositório. `window.svVolta()` em `tela.js` atende o botão Voltar.
