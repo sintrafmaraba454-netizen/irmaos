@@ -19,6 +19,7 @@ Roda de graça no Cloudflare Workers. O servidor das salas é o `worker.js` (Dur
 - `public/js/queda.js`: árvore que racha, tomba e esmaga (casa, móveis, bichos, pessoas). Só o dono da sala decide o que quebrou; todos desenham a queda. `NAT[..].tomba` marca quem cai e `peq` quem se arranca com a mão.
 - `public/js/som.js`: motor de som. `som(k)` toca aqui, `em(k,x,z)` toca no lugar, `laco(k,volume)` é som contínuo. Gravações em `public/som/`, com a licença e os créditos em `LICENCA.txt` (três são CC BY: manter o crédito).
 - `public/js/ambiente.js`: passos por tipo de chão, vozes dos bichos, mar, vento, noite, fogo e motores.
+- `public/js/controle.js`: controle de PS4 e parecidos (Gamepad API), quadro amarelo que anda nos menus, construção pelo controle e setas do controle remoto.
 - `public/js/pixels.js`: ícones em pixel dos botões, corações e ferramentas.
 - `public/js/tela.js`: menus, alavanca que aparece onde toca, botões, barra de 9 itens, modo construção (mira parada no meio, arrastar move a tela, botão Colocar) e carregamento. A tela fica sempre deitada: em pé, `cena.js` (`ajusta`) gira o `body`; use `C.ponto(toque)` para converter coordenadas.
 - `public/js/three.min.js`: biblioteca three.js 0.188.0 (não editar).
@@ -31,6 +32,9 @@ Um celular da sala (o "dono") calcula o mundo e confere as ações; os outros en
 
 ## Modos
 `M.S.modo` é `'c'` no criativo (vale para a ilha toda; `livre()` em `jogo.js`). No criativo `inv()` devolve tudo liberado e a mochila da sobrevivência fica parada em `M.S.inv`.
+
+## Modo TV
+`C.tv.v` liga sozinho em TV Android (ou com `?tv=1`): imagem em 720p, menos detalhe ao longe e tela em escala (`T.s`, altura de 540). `html.ctl` mostra as etiquetas dos botões do controle.
 
 ## Testar no computador
 `npm install`, depois `npm run dev`, e abra `http://localhost:8787/?pc=1` (WASD anda, espaço pula, F ataca, E usa, 1 a 9 escolhe o item, B constrói, I abre a mochila).

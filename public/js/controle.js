@@ -1,0 +1,54 @@
+/* Controle de videogame (PS4, Xbox e parecidos) e controle remoto da TV nos menus. */
+import { vista } from './cena.js';
+import { J, eu, inp } from './jogo.js';
+import { ligaSom, som } from './som.js';
+const B = { X: 0, O: 1, Q: 2, T: 3, L1: 4, R1: 5, L2: 6, R2: 7, SH: 8, OPT: 9, L3: 10, R3: 11, C: 12, BX: 13, E: 14, D: 15 };
+const $ = s => document.querySelector(s), morto = v => { const a = Math.abs(v || 0); return a < .16 ? 0 : Math.sign(v) * (a - .16) / .84; }, lim = (v, a, b) => v < a ? a : v > b ? b : v;
+let ant = {}, visto = 0, corre = 0, rep = 0, dir = '', foco = 0, mexeu = 0, painelAnt = null;
+
+// alguns aparelhos entregam o controle de PS4 sem organizar os botões: aqui eles voltam ao padrão
+function le(g) {
+  const b = i => { const q = g.buttons[i]; return q ? (typeof q === 'object' ? q.pressed || q.value > .35 : q > .35) : false; }, a = i => g.axes[i] || 0, r = { b: [], lx: a(0), ly: a(1), rx: a(2), ry: a(3) };
+  if (g.mapping !== 'standard' && /054c|sony|dualshock|wireless controller/i.test(g.id) && g.axes.length > 5) { const m = [1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11]; for (let i = 0; i < 12; i++) r.b[i] = b(m[i]); r.ry = a(5); const h = g.axes[9]; if (h != null && h < 1.1 && h > -1.1) { const k = Math.round((h + 1) * 3.5); r.b[12] = k === 7 || k < 2; r.b[15] = k > 0 && k < 4; r.b[13] = k > 2 && k < 6; r.b[14] = k > 4 && k < 8; } else if (g.axes.length === 8) { r.b[14] = a(6) < -.5; r.b[15] = a(6) > .5; r.b[12] = a(7) < -.5; r.b[13] = a(7) > .5; } }
+  else for (let i = 0; i < 17; i++) r.b[i] = b(i);
+  return r;
+}
+/* ---- menus: um quadro amarelo anda pelos botões ---- */
+const lista = () => [...document.querySelectorAll('.painel button, .painel input')].filter(e => e.offsetWidth && !e.classList.contains('fechar'));
+function marca(l) { document.querySelectorAll('.foco').forEach(e => e.classList.remove('foco')); foco = lim(foco, 0, l.length - 1); const e = l[foco]; if (e) { e.classList.add('foco'); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }
+function anda(d) {
+  const l = lista(); if (!l.length) return; const o = (l[foco] || l[0]).getBoundingClientRect(), x = o.left + o.width / 2, y = o.top + o.height / 2; let m = -1, md = 1e9;
+  l.forEach((e, i) => { if (i === foco) return; const r = e.getBoundingClientRect(), ho = d === 'e' || d === 'd'; let p, q; if (ho) { p = d === 'd' ? r.left - o.right : o.left - r.right; q = Math.max(0, r.top - o.bottom + 2, o.top - r.bottom + 2); if (q > 4) return; } else { p = d === 'b' ? r.top - o.bottom : o.top - r.bottom; q = Math.max(0, r.left - o.right, o.left - r.right) + Math.abs(r.left + r.width / 2 - x) * .15; } if (p < -6) return; const s = p + q * 2; if (s < md) { md = s; m = i; } });
+  if (m >= 0) { foco = m; som('clique'); } marca(l);
+}
+function aperta() { const l = lista(), e = l[foco]; if (!e) return; if (e.tagName === 'INPUT') { e.focus(); return; } e.click(); }
+function menu(p, bt, voltar) { // devolve true se há um menu aberto
+  if (!p) { painelAnt = null; return false; } const l = lista(); if (p !== painelAnt) { const tit = q => q && q.querySelector('h1,h2') ? q.querySelector('h1,h2').textContent : ''; if (!painelAnt || tit(p) !== tit(painelAnt)) { const c = l.findIndex(e => e.classList.contains('cheia')); foco = p.classList.contains('inicio') && c >= 0 ? c : 0; } painelAnt = p; marca(l); } else if (!document.querySelector('.painel .foco')) marca(l);
+  if (!bt) return true; if (bt(B.X)) aperta(); else if (bt(B.O)) voltar(); else if (bt(B.L1) || bt(B.R1)) { const t = [...p.querySelectorAll('.abas .bt')], i = t.findIndex(e => e.classList.contains('on')), n = t[i + (bt(B.R1) ? 1 : -1)]; if (n) n.click(); } return true;
+}
+/* ---- construção ---- */
+const bO = t => [...document.querySelectorAll('#obraB .bt')].find(e => e.textContent.startsWith(t));
+function passa(sel, d, fim = 0) { const l = [...document.querySelectorAll(sel)]; if (fim) l.splice(-fim); if (!l.length) return; const i = l.findIndex(e => e.classList.contains('on')), n = (Math.max(0, i) + d + l.length) % l.length; l[n].click(); const v = document.querySelectorAll(sel)[n]; if (v) v.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+
+export function controle(dt, F) {
+  let g = null; try { for (const q of navigator.getGamepads ? navigator.getGamepads() : []) if (q && q.connected !== false && q.buttons.length > 7 && (!g || q.timestamp > g.timestamp)) g = q; } catch (e) { }
+  const p = $('.painel'); if (!g) { if (visto) { visto = 0; ant = {}; solta(); document.documentElement.classList.remove('ctl'); if (J.jogando && !p) F.pausa(); } else if (mexeu) menu(p); return; }
+  const s = le(g), lx = morto(s.lx), ly = morto(s.ly), rx = morto(s.rx), ry = morto(s.ry), usa = s.b.some(Boolean) || lx || ly || rx || ry; if (usa) { visto = Date.now(); if (s.b.some(Boolean)) ligaSom(); } if (!visto) return;
+  document.documentElement.classList.toggle('ctl', Date.now() - visto < 120000); const bt = i => s.b[i] && !ant[i], fimT = () => { ant = s.b.slice(); };
+  // direção com repetição, para menus e abas
+  const nd = s.b[B.C] || (p && ly < -.5) ? 'c' : s.b[B.BX] || (p && ly > .5) ? 'b' : s.b[B.E] || (p && lx < -.5) ? 'e' : s.b[B.D] || (p && lx > .5) ? 'd' : ''; let passo = ''; if (nd !== dir) { dir = nd; rep = .38; passo = nd; } else if (nd && (rep -= dt) <= 0) { rep = .13; passo = nd; }
+  if (p) { solta(); menu(p, bt, F.voltar); if (passo && $('.painel') === p) anda(passo); if (J.jogando && bt(B.OPT)) F.voltar(); return fimT(); } menu(null);
+  if (!J.jogando) return fimT(); const o = F.obra(), ob = o && o.on;
+  if (!ob || !vista.obra) { inp.x = lx; inp.y = ly; const m = Math.hypot(lx, ly); if (bt(B.L3)) corre = 1; if (m < .3) corre = 0; inp.corre = corre; if (vista.fp) { const c = v => v * (.45 + Math.abs(v) * .55); vista.yaw -= c(rx) * dt * 3; vista.pit = lim(vista.pit - c(ry) * dt * 2.1, -1.4, 1.35); } else vista.d = lim(vista.d + ry * dt * 9, 6, 22); }
+  if (ob) { // de cima, o analógico leva a mira
+    if (vista.obra) { inp.x = inp.y = 0; const v = 7 * dt * vista.d / 13; o.cx = lim(o.cx + (lx + rx * .5) * v, eu.x - 26, eu.x + 26); o.cz = lim(o.cz + (ly + ry * .5) * v, eu.z - 26, eu.z + 26); }
+    inp.g = inp.a = inp.j = inp.desce = 0; const cl = e => e && e.click(); if (bt(B.X) || bt(B.R2)) cl($('#oK')); else if (bt(B.O) || bt(B.OPT)) F.sairObra(); else if (bt(B.Q)) cl(bO('Girar') || bO('Mover')); else if (bt(B.T)) cl(bO('Ver')); else if (bt(B.L2)) cl(bO('Tirar')); else if (bt(B.L1)) passa('#obra .peca', -1); else if (bt(B.R1)) passa('#obra .peca', 1); else if (passo === 'e') passa('#obraC .bt', -1, 1); else if (passo === 'd') passa('#obraC .bt', 1, 1); else if (bt(B.C)) cl(bO('Altura')); else if (bt(B.BX)) cl(bO('Vários')); return fimT(); }
+  if (bt(B.R2)) inp.pg = 1; inp.g = s.b[B.R2] ? 1 : 0; if (bt(B.L2)) inp.pa = 1; inp.a = s.b[B.L2] ? 1 : 0; inp.j = s.b[B.X] ? 1 : 0; inp.desce = s.b[B.O] ? 1 : 0;
+  if (bt(B.R1) || passo === 'd') F.escolhe((eu.sel + 1) % 9); else if (bt(B.L1) || passo === 'e') F.escolhe((eu.sel + 8) % 9); else if (bt(B.T)) F.mochila(0); else if (bt(B.Q)) F.entraObra(); else if (bt(B.OPT)) F.pausa(); else if (bt(B.C)) F.frases(); fimT();
+}
+function solta() { inp.x = inp.y = inp.g = inp.a = inp.j = inp.desce = inp.corre = 0; corre = 0; }
+/* setas e OK do controle remoto nos menus. Devolve true quando a tecla já foi usada aqui */
+export function controleTecla(e) {
+  const k = e.key, s = { ArrowUp: 'c', ArrowDown: 'b', ArrowLeft: 'e', ArrowRight: 'd' }[k], volta = k === "GoBack" || k === "BrowserBack"; if (Date.now() - visto < 1200 && (s || k === 'Enter' || volta)) { e.preventDefault(); return true; } // a TV repete o controle como tecla
+  if (!$('.painel') || !(s || k === 'Enter' || volta)) return false; e.preventDefault(); ligaSom(); mexeu = 1; menu($('.painel')); if (s) anda(s); else if (volta) { const x = $('.painel .fechar'); if (x) x.click(); } else aperta(); return true;
+}
