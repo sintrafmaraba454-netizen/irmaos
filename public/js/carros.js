@@ -3,7 +3,7 @@
    Quem dirige calcula o movimento e avisa os outros ('ca'); o dono da sala confere carga, terra e engate. */
 import * as THREE from './three.min.js';
 import { W, CHAO, ITENS, BICHOS, CRESCE, NAT, PECAS } from './config.js';
-import { M, clamp, mix, sm, alt, bate, achaChao, natEm, ponteEm, apoio, viaC, CARB } from './mundo.js';
+import { M, clamp, mix, sm, alt, bate, achaChao, natEm, ponteEm, apoio, viaC, CARB, tabu } from './mundo.js';
 import { VEI, BR, temMotor } from './modcarros.js';
 import { KD, tempo, pessoa } from './modelos.js';
 import { cena, vista, tv, solta, T as TELA } from './cena.js';
@@ -13,7 +13,7 @@ export const K = {}; // ferramentas do jogo.js: J, eu, inp, mu, todos, avisa, pe
 export const V = {}; // V[id] = o que cada celular desenha: posição, molas, rodas, portas
 const FAR = 1, SE = 2, SD = 4, TAM = 8, BUZ = 16; // luzes e tampa
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const ang = a => Math.atan2(Math.sin(a), Math.cos(a)), chao = (x, z) => { const h = alt(x, z); return h < CHAO && ponteEm(x, z) ? CHAO : Math.max(h, -.6); };
+const ang = a => Math.atan2(Math.sin(a), Math.cos(a)), chao = (x, z) => { const h = alt(x, z), t = tabu(x, z); if (t != null) return Math.max(t, h - .05); return h < CHAO && ponteEm(x, z) ? CHAO : Math.max(h, -.6); };
 export const D = { v: 0, w: 0, rpm: 900, g: 1, emb: 0, ac: 0, fr: 0, re: 0, auto: 1, cam: 0, cy: 0, yl: 0, tq: 0, cav: 0, t: 0 };
 export const meu = () => { const S = M.S; for (const k in S.car) { if (S.car[k].by === K.eu.id) return [k, 0]; if (S.car[k].ps === K.eu.id) return [k, 1]; } return null; };
 export const noCarro = pid => { const S = M.S; for (const k in S.car) if (S.car[k].by === pid || S.car[k].ps === pid) return k; return null; };
@@ -50,7 +50,7 @@ export function ageCarro(pid, a, p) {
     for (const o in S.car) { const t = S.car[o]; if (t.k !== 'cacamba') continue; const v = vis(o), dx = x - v.x, dz = z - v.z, X = dx * Math.cos(v.r) - dz * Math.sin(v.r), Z = dx * Math.sin(v.r) + dz * Math.cos(v.r); if (Math.abs(X) < 1.9 && Z > -3.2 && Z < 2) { if ((t.tc || 0) >= VEI.cacamba.terra) return ruim('A caçamba está cheia'); mu('car', o, { ...t, tc: (t.tc || 0) + 1 }); mu('car', id, { ...c, tc: 0 }); K.todos({ t: 'fx', f: 'terra', x: t.x, z: t.z }); K.avisa(pid, { t: 'toast', s: 'Terra na caçamba: ' + ((t.tc || 0) + 1) + ' de ' + VEI.cacamba.terra }); return; } }
     const h = monte(x, z, 1.5, .45); if (typeof h === 'string') return ruim(h); for (const j in h) mu('tr', j, h[j]); mu('car', id, { ...c, tc: 0 }); K.todos({ t: 'fx', f: 'terra', x, z }); return; }
 }
-export function podeCarro(k, x, z, r) { const q = VEI[k], R = q.l / 2, n = 4; if (x < 6 || z < 6 || x > W - 6 || z > W - 6) return 'Longe demais'; for (let i = 0; i < n; i++) { const t = q.tras + R * .8 + (q.frente - q.tras - R * 1.6) * i / (n - 1), X = x + Math.sin(r) * t, Z = z + Math.cos(r) * t; if (alt(X, Z) < .1 && !ponteEm(X, Z)) return 'Precisa ser em terra'; if (bate(X, Z, R * .8, 4, chao(X, Z)) || CARB.f(X, Z, R * .9)) return 'Sem espaço aqui'; } return ''; }
+export function podeCarro(k, x, z, r) { const q = VEI[k], R = q.l / 2, n = 4; if (x < 6 || z < 6 || x > W - 6 || z > W - 6) return 'Longe demais'; for (let i = 0; i < n; i++) { const t = q.tras + R * .8 + (q.frente - q.tras - R * 1.6) * i / (n - 1), X = x + Math.sin(r) * t, Z = z + Math.cos(r) * t; if (alt(X, Z) < .1 && !ponteEm(X, Z) && tabu(X, Z) == null) return 'Precisa ser em terra'; if (bate(X, Z, R * .8, 4, chao(X, Z)) || CARB.f(X, Z, R * .9)) return 'Sem espaço aqui'; } return ''; }
 
 /* ---- dirigir ---- */
 const TORQ = x => x < .15 ? .55 : x > 1 ? 0 : .62 + 1.1 * x - 1.05 * x * x;

@@ -1,30 +1,45 @@
 /* Estradas, trilhas, terra capinada e terreno mexido.
-   M.S.vias[id] = [tipo, largura, x1, z1, x2, z2]; M.S.sol[casa] = 1 terra limpa, 2 terra arada; M.S.tr[canto] = altura nova do terreno */
+   M.S.vias[id] = [tipo, largura, x1, z1, x2, z2, giro]: giro é quanto a direção vira do começo ao fim (0 ou sem nada = reta). Tipo 4 é ponte de concreto e guarda também a altura das duas pontas em v[7] e v[8].
+   M.S.sol[casa] = 1 terra limpa, 2 terra arada; M.S.tr[canto] = altura nova do terreno */
 import { W, CHAO, NAT } from './config.js';
-import { M, G1, rel, natEm, nat, viaC, occ, tap, coluna, clamp, mix, sm, alt, LOJ } from './mundo.js';
-export const VIA = { trilha: 1, estrada: 2, asfalto: 3 }, NOMEVIA = ['', 'trilha', 'estrada', 'asfalto'];
+import { M, G1, rel, natEm, nat, viaC, occ, tap, coluna, clamp, mix, sm, alt, LOJ, PONTE, tabu } from './mundo.js';
+export const VIA = { trilha: 1, estrada: 2, asfalto: 3, ponteRio: 4 }, NOMEVIA = ['', 'trilha', 'estrada', 'asfalto', 'ponteRio'];
 // textura que pinta o chão: R distância até a beira da terra batida, G do asfalto, B terra arada, A distância até o meio da pista
 export const tinta = new Uint8Array(W * W * 4);
-function dist(x, z, v) { const dx = v[4] - v[2], dz = v[5] - v[3], q = dx * dx + dz * dz || 1, t = clamp(((x - v[2]) * dx + (z - v[3]) * dz) / q, 0, 1), px = x - v[2] - dx * t, pz = z - v[3] - dz * t; return [Math.hypot(px, pz), t, (px * dz - pz * dx) / Math.sqrt(q)]; }
-const cada = (v, m, f) => { const x0 = Math.max(1, Math.floor(Math.min(v[2], v[4]) - m)), x1 = Math.min(W - 2, Math.ceil(Math.max(v[2], v[4]) + m)), z0 = Math.max(1, Math.floor(Math.min(v[3], v[5]) - m)), z1 = Math.min(W - 2, Math.ceil(Math.max(v[3], v[5]) + m)); for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) f(x, z, z * W + x); };
+export const gira = a => Math.atan2(Math.sin(a), Math.cos(a)); const GEO = new WeakMap();
+// medidas de um trecho: comprimento L, rumo do começo h, giro f e raio R (rumo a: x = sen a, z = cos a)
+export function medeVia(v) { let g = GEO.get(v); if (g) return g; const dx = v[4] - v[2], dz = v[5] - v[3], c = Math.hypot(dx, dz) || .001, f = v[6] || 0, k = f / 2, L = f ? c * k / Math.sin(k) : c, h = Math.atan2(dx, dz) - k; g = { L, h, f, R: f ? L / f : 0 }; if (f) { g.cx = v[2] + g.R * Math.cos(h); g.cz = v[3] - g.R * Math.sin(h); } GEO.set(v, g); return g; }
+export function ponto(v, t) { const g = medeVia(v), a = g.h + g.f * t; return g.f ? [g.cx - g.R * Math.cos(a), g.cz + g.R * Math.sin(a), a] : [mix(v[2], v[4], t), mix(v[3], v[5], t), a]; }
+function dist(x, z, v) { const g = medeVia(v); let t; if (g.f) { const s = Math.sign(g.R), a = Math.atan2((z - g.cz) * s, -(x - g.cx) * s); t = clamp((gira(a - g.h - g.f / 2) + g.f / 2) / g.f, 0, 1); } else { const dx = v[4] - v[2], dz = v[5] - v[3]; t = clamp(((x - v[2]) * dx + (z - v[3]) * dz) / (dx * dx + dz * dz || 1), 0, 1); } const p = ponto(v, t), a = x - p[0], b = z - p[1]; return [Math.hypot(a, b), t, a * Math.cos(p[2]) - b * Math.sin(p[2])]; }
+const cada = (v, m, f) => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; const n = v[6] ? 10 : 1; for (let k = 0; k <= n; k++) { const p = ponto(v, k / n); a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); } if (v[6]) m += 1; const x0 = Math.max(1, Math.floor(a - m)), x1 = Math.min(W - 2, Math.ceil(b + m)), z0 = Math.max(1, Math.floor(c - m)), z1 = Math.min(W - 2, Math.ceil(d + m)); for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) f(x, z, z * W + x); };
+/* ---- ligar um trecho no outro ---- */
+const ar = n => +n.toFixed(2), trecho = (a, b, f) => [ar(a[0]), ar(a[1]), ar(b[0]), ar(b[1]), Math.abs(f) < .02 ? 0 : +f.toFixed(4)], rumo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
+// pontas soltas de estrada e de ponte: posição e rumo de quem sai dali
+export function pontaPerto(x, z, raio, tipo) { let m = null, md = raio; for (const id in M.S.vias) { const v = M.S.vias[id]; if (tipo === 1 ? v[0] !== 1 : v[0] < 2) continue; for (const t of [0, 1]) { const p = ponto(v, t), d = Math.hypot(p[0] - x, p[1] - z); if (d < md) { md = d; m = { x: p[0], z: p[1], h: gira(t ? p[2] : p[2] + Math.PI), id, w: v[1], v }; } } } return m; }
+// da ponta a (rumo h, ou null) até b. fim = rumo de quem sai do outro lado, quando ali já existe estrada
+export function tracado(a, h, b, fim) {
+  const hc = rumo(a, b); if (fim == null) { if (h == null) return [trecho(a, b, 0)]; return [trecho(a, b, 2 * gira(hc - h))]; } const e = gira(fim + Math.PI); if (h == null) return [trecho(a, b, 2 * gira(e - hc))];
+  const d1 = [Math.sin(h), Math.cos(h)], d2 = [Math.sin(e), Math.cos(e)], v = [b[0] - a[0], b[1] - a[1]], vv = v[0] * v[0] + v[1] * v[1], vt = v[0] * (d1[0] + d2[0]) + v[1] * (d1[1] + d2[1]), q = 2 * (1 - d1[0] * d2[0] - d1[1] * d2[1]); let d; if (q < 1e-4) { const k = 2 * vt; d = k > .01 ? vv / k : 1e3; } else d = (-vt + Math.sqrt(vt * vt + q * vv)) / q;
+  const m = [(a[0] + b[0] + d * (d1[0] - d2[0])) / 2, (a[1] + b[1] + d * (d1[1] - d2[1])) / 2], f1 = 2 * gira(rumo(a, m) - h), hm = h + f1, f2 = 2 * gira(rumo(m, b) - hm); return [trecho(a, m, f1), trecho(m, b, f2)];
+}
 const cod = s => clamp((s / 4 + .5) * 255, 0, 255) | 0;
 export function pinta() {
-  const S = M.S; viaC.fill(0); for (let i = 0; i < tinta.length; i += 4) { tinta[i] = tinta[i + 1] = tinta[i + 2] = 0; tinta[i + 3] = 255; } const me = {};
-  for (const id in S.vias) { const v = S.vias[id]; cada(v, v[1] / 2 + 2.5, (x, z, i) => { const [d, , l] = dist(x + .5, z + .5, v), s = v[1] / 2 - d; if (s < -2) return; const c = i * 4 + (v[0] === 3 ? 1 : 0); tinta[c] = Math.max(tinta[c], cod(s)); const p = s + v[0] * 10; if (me[i] == null || p > me[i]) { me[i] = p; tinta[i * 4 + 3] = v[0] === 1 ? 255 : clamp(128 + l * 31, 0, 250); } if (s > -.25) viaC[i] = Math.max(viaC[i], v[0]); }); }
+  PONTE.n++; const S = M.S; viaC.fill(0); for (let i = 0; i < tinta.length; i += 4) { tinta[i] = tinta[i + 1] = tinta[i + 2] = 0; tinta[i + 3] = 255; } const me = {};
+  PONTE.l = []; for (const id in S.vias) { const v = S.vias[id]; if (v[0] === 4) { const g = medeVia(v), p = { id, w: v[1], L: g.L, x: v[2], z: v[3], s: Math.sin(g.h), c: Math.cos(g.h), h: g.h, h1: v[7], h2: v[8], cam: Math.min(1.7, g.L * .045) }; p.pil = []; const n = Math.max(1, Math.round(g.L / 7.5)); for (let k = 1; k < n; k++) p.pil.push(g.L * k / n); PONTE.l.push(p); cada(v, v[1] / 2, (x, z, i) => { if (dist(x + .5, z + .5, v)[0] < v[1] / 2 + .3) viaC[i] = 3; }); continue; } cada(v, v[1] / 2 + 2.5, (x, z, i) => { const [d, , l] = dist(x + .5, z + .5, v), s = v[1] / 2 - d; if (s < -2) return; const c = i * 4 + (v[0] === 3 ? 1 : 0); tinta[c] = Math.max(tinta[c], cod(s)); const p = s + v[0] * 10; if (me[i] == null || p > me[i]) { me[i] = p; tinta[i * 4 + 3] = v[0] === 1 ? 255 : clamp(128 + l * 31, 0, 250); } if (s > -.25) viaC[i] = Math.max(viaC[i], v[0]); }); }
   for (const i in S.sol) { tinta[i * 4] = Math.max(tinta[i * 4], cod(.85)); if (S.sol[i] === 2) tinta[i * 4 + 2] = 255; }
 }
 const obraEm = i => { const S = M.S; return LOJ.veta(i) || S.piso[i] || S.pl[i] || occ[i] || tap[i] || S.par[i * 2] || S.par[i * 2 + 1] || coluna(i).some(b => b[1] !== 'ponte' && b[0] < 5); };
 const mexe = v => { const x = v % G1, z = v / G1 | 0; for (const [a, b] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) { const i = (z + b) * W + x + a; if (viaC[i] > 1 || obraEm(i)) return false; } return true; };
 // dá para passar uma estrada aqui? devolve { e motivo, arv árvores no caminho }
 export function olhaVia(v, solto) {
-  const L = Math.hypot(v[4] - v[2], v[5] - v[3]); if (L < 1.5) return { e: 'Mova mais um pouco', arv: 0 }; if (Math.min(v[2], v[3], v[4], v[5]) < 5 || Math.max(v[2], v[3], v[4], v[5]) > W - 5) return { e: 'Longe demais', arv: 0 };
+  const g = medeVia(v), L = g.L; if (L < 1.5) return { e: 'Mova mais um pouco', arv: 0 }; if (Math.abs(g.f) > 3.3 || (g.f && Math.abs(g.R) < v[1] / 2 + .6)) return { e: 'Curva fechada demais. Afaste a mira', arv: 0 }; if (Math.min(v[2], v[3], v[4], v[5]) < 5 || Math.max(v[2], v[3], v[4], v[5]) > W - 5) return { e: 'Longe demais', arv: 0 };
   let e = '', arv = 0, ped = 0; cada(v, v[1] / 2 + 1, (x, z, i) => { const [d] = dist(x + .5, z + .5, v); if (d < v[1] / 2 && obraEm(i)) e = 'Tem construção ou planta no caminho'; const n = natEm(i), s = n && NAT[n.k].s; if (s && d < v[1] / 2 + s * .7 && !NAT[n.k].peq) NAT[n.k].min ? ped++ : arv++; });
-  let fundo = 0; for (let t = 0; t <= L; t++) if (!sobrePonte(v, t / L)) fundo = Math.min(fundo, alt(mix(v[2], v[4], t / L), mix(v[3], v[5], t / L))); if (!e && fundo < -1.3) e = 'Água funda. Faça uma ponte aqui'; if (!e && !solto && arv + ped) e = arv ? 'Corte ' + (arv > 1 ? 'as ' + arv + ' árvores' : 'a árvore') + ' do caminho' : 'Quebre as pedras do caminho'; return { e, arv, L };
+  let fundo = 0, na = 0; for (let k = 0; k <= L; k++) { const [x, z] = ponto(v, k / L), q = tabu(x, z); if (q != null) na++; else if (!sobrePonte(v, k / L)) fundo = Math.min(fundo, alt(x, z)); } if (!e && na > 3) e = 'A ponte já tem asfalto. Comece na ponta dela'; if (!e && fundo < -1.3) e = 'Água funda. Faça uma ponte aqui'; if (!e && !solto && arv + ped) e = arv ? 'Corte ' + (arv > 1 ? 'as ' + arv + ' árvores' : 'a árvore') + ' do caminho' : 'Quebre as pedras do caminho'; return { e, arv, L };
 }
-const sobrePonte = (v, t) => coluna((mix(v[3], v[5], t) | 0) * W + (mix(v[2], v[4], t) | 0)).some(b => b[1] === 'ponte');
+const sobrePonte = (v, t) => { const [x, z] = ponto(v, t); return coluna((z | 0) * W + (x | 0)).some(b => b[1] === 'ponte'); };
 // a estrada alisa o terreno: rampa suave no comprimento e plana na largura
 export function nivela(v) {
-  const L = Math.hypot(v[4] - v[2], v[5] - v[3]), n = Math.max(2, Math.ceil(L)), h = [], out = {}; for (let i = 0; i <= n; i++) { const t = i / n; h.push(sobrePonte(v, t) ? CHAO : Math.max(.85, alt(mix(v[2], v[4], t), mix(v[3], v[5], t)))); }
+  const L = medeVia(v).L, n = Math.max(2, Math.ceil(L)), h = [], out = {}; for (let i = 0; i <= n; i++) { const t = i / n, [X, Z] = ponto(v, t); h.push(sobrePonte(v, t) ? CHAO : tabu(X, Z) ?? Math.max(.85, alt(X, Z))); }
   for (let k = 0; k < 14; k++) for (let i = 1; i < n; i++) h[i] = (h[i - 1] + h[i] * 2 + h[i + 1]) / 4; for (let i = 1; i <= n; i++) h[i] = clamp(h[i], h[i - 1] - .3, h[i - 1] + .3);
   const m = v[1] / 2; cada(v, m + 4, (x, z) => { const [d, t] = dist(x, z, v); if (d > m + 3.2) return; const j = z * G1 + x; if (!mexe(j)) return; const q = t * n, a = Math.min(n - 1, q | 0), p = mix(h[a], h[a + 1], q - a) , f = sm((d - m - .7) / 2.5), r = mix(p, rel[j], f); if (sobrePonte(v, t) && rel[j] < .5) return; if (Math.abs(r - rel[j]) > .02) out[j] = +(r || .01).toFixed(2); }); return out;
 }
@@ -38,5 +53,13 @@ export function cava(i, s) {
 // monte (dh > 0) ou buraco (dh < 0) redondo: é o que a escavadeira e a caçamba fazem. Vale em qualquer lugar sem construção
 export function monte(x, z, r, dh) {
   if (x < 6 || z < 6 || x > W - 6 || z > W - 6) return 'Longe demais'; const h0 = alt(x, z); if (dh < 0 ? h0 < -5 : h0 > 12) return dh < 0 ? 'Fundo demais' : 'Alto demais'; if (obraEm((z | 0) * W + (x | 0))) return 'Tem construção aqui'; const out = {}; for (let Z = Math.floor(z - r - 1); Z <= z + r + 1; Z++) for (let X = Math.floor(x - r - 1); X <= x + r + 1; X++) { const d = Math.hypot(X - x, Z - z); if (d > r + .9) continue; let ok = 1; for (const [a, b] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) if (obraEm((Z + b) * W + X + a)) ok = 0; if (!ok) continue; const j = Z * G1 + X; out[j] = +(rel[j] + dh * (1 - sm(d / (r + .9))) * 1.15 || .01).toFixed(2); } return out;
+}
+/* ---- ponte de concreto: conferir e preparar o terreno das duas pontas ---- */
+export function olhaPonte(v, solto) { const g = medeVia(v); if (g.L < 6) return 'Ponte curta demais'; if (g.L > 82) return 'Passa de 80 metros. Procure um lugar mais estreito'; if (Math.min(v[2], v[3], v[4], v[5]) < 8 || Math.max(v[2], v[3], v[4], v[5]) > W - 8) return 'Longe demais'; if (alt(v[2], v[3]) < .5 || alt(v[4], v[5]) < .5) return 'As duas pontas precisam ficar em terra'; if (Math.max(alt(v[2], v[3]), alt(v[4], v[5])) > 6) return 'Margem alta demais'; let e = ''; cada(v, v[1] / 2 + 1, (x, z, i) => { const [d, t] = dist(x + .5, z + .5, v); if (d < v[1] / 2 + .4 && obraEm(i)) e = 'Tem construção ou planta no caminho'; if (d < v[1] / 2 && t > .05 && t < .95 && tabu(x + .5, z + .5) != null) e = 'Já tem uma ponte aqui'; }); return e; }
+export const perto4 = (v, m, f) => cada(v, m, (x, z, i) => { if (dist(x + .5, z + .5, v)[0] < m) f(i, x, z); });
+export function terraPonte(v) { // terreno da altura do tabuleiro nas entradas e mais baixo embaixo dele
+  const g = medeVia(v), s = Math.sin(g.h), c = Math.cos(g.h), out = {}, cam = Math.min(1.7, g.L * .045), w = v[1] / 2, x0 = Math.min(v[2], v[4]) - 10, x1 = Math.max(v[2], v[4]) + 10, z0 = Math.min(v[3], v[5]) - 10, z1 = Math.max(v[3], v[5]) + 10;
+  for (let z = Math.max(2, z0 | 0); z <= Math.min(W - 2, z1); z++) for (let x = Math.max(2, x0 | 0); x <= Math.min(W - 2, x1); x++) { const a = x - v[2], b = z - v[3], q = a * s + b * c, l = Math.abs(a * c - b * s); if (q < -6 || q > g.L + 6 || l > w + 3.5) continue; const j = z * G1 + x; let ok = 1; for (const [m, n] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) if (obraEm((z + n) * W + x + m)) ok = 0; if (!ok) continue; const fora = Math.max(-q, q - g.L), h = q < g.L / 2 ? v[7] : v[8]; let n = rel[j];
+    if (fora > -.8) n = mix(h, rel[j], Math.max(sm((fora - 1.5) / 4.5), sm((l - w - .6) / 2.6))); else if (l < w + 1.2) { const t = q / g.L, H = mix(v[7], v[8], t) + cam * (1 - Math.cos(t * 6.2832)) / 2; if (rel[j] > H - .55) n = H - .55; } if (Math.abs(n - rel[j]) > .02) out[j] = +(n || .01).toFixed(2); } return out;
 }
 export const viaEm = (x, z) => { let m = null, md = 0; for (const id in M.S.vias) { const v = M.S.vias[id], s = v[1] / 2 - dist(x, z, v)[0]; if (s > md) { md = s; m = id; } } return m; };
