@@ -55,6 +55,9 @@ Em `jogo.js`: `onca()` (sozinha ou mãe, `b.fm` = filhotes, `b.toca`), `filhote(
 ## Aplicativo da TV
 `app-tv/` é um aplicativo Android pequeno que só abre o site em tela cheia (`?tv=1`), com ícone na tela inicial da TV. `app-tv/monta.sh` gera `public/tv.apk`. Como o jogo vem do site, só é preciso montar de novo se mudar o próprio aplicativo ou o endereço. A chave de assinatura não fica no repositório. `window.svVolta()` em `tela.js` atende o botão Voltar.
 
+## Veículos
+`modcarros.js` tem os modelos e as medidas (`VEI`); `carros.js` tem direção, marchas, molas, reboque, carga, escavadeira, câmera e painel. `M.S.car[id] = {k, x, z, r, c cor, by motorista, ps carona, f luzes, cg carga, an bichos, rb reboque preso em, tc terra, ba báscula, ar braço}`. Quem dirige calcula o próprio carro e manda `{t:'ca'}` dez vezes por segundo; o resto passa por `pede()` e `ageCarro`. `carros.js` não importa `jogo.js`: recebe o que precisa pelo objeto `K`. `CARB.f` em `mundo.js` é a colisão. A escavadeira usa `monte()` de `estrada.js`. Os motores são sons calculados (`fazLacos` em `som.js`). Nada de marcas reais nos modelos.
+
 ## Testar no computador
 `npm install`, depois `npm run dev`, e abra `http://localhost:8787/?pc=1` (WASD anda, espaço pula, F ataca, E usa, 1 a 9 escolhe o item, B constrói, I abre a mochila).
 

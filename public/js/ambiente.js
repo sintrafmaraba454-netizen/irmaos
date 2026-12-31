@@ -1,7 +1,7 @@
 /* O que se ouve em volta: passos, vozes dos bichos, água, vento, fogo, noite e motores. Cada celular calcula o seu. */
 import { W, CHAO, LAGO, NAT, PECAS, BICHOS, CRESCE } from './config.js';
 import { viaC, rio, M, clamp, alt, costa, mata, comodo, coluna, topoB } from './mundo.js';
-import { vista, fogos } from './cena.js';
+import { vista, fogos } from './cena.js'; import { motoresCarro } from './carros.js';
 import { J, eu, noite, hora } from './jogo.js';
 import { som, em, onde, ouve, laco, passo1, abafa } from './som.js';
 const DURO = { ponte: 1, bMadeira: 1, bTora: 1, laje: 1, escada: 1, pilar: 1 };
@@ -11,6 +11,7 @@ export function piso(x, z, py) { // de que é feito o chão onde a pessoa pisa
 }
 function passos(p, meu) {
   if (p.x == null) return; const o = meu ? [1, 0] : onde(p.x, p.z, 15); if (!o) return; const k = Math.floor((p.an || 0) / Math.PI), py = p.py ?? alt(p.x, p.z); if (p.kp == null) p.kp = k; const v = o[0] * (meu ? .5 : .75);
+  if (p.mont === 'carro') { p.kp = k; return; }
   if (p.mont === 'jangada') { if (p.mv && k !== p.kp && k % 3 === 0) som('nado', v * .7, o[1]); p.kp = k; return; }
   if (p.mont === 'cavalo') { if (p.mv && k !== p.kp) { const c = piso(p.x, p.z, py); passo1(c, v * 1.1, .72); setTimeout(() => passo1(c, v * .8, .8), 90); } p.kp = k; return; }
   if (p.nada) { p.tn = (p.tn || 0) - p.dtS; if (p.mv && p.tn <= 0) { p.tn = p.corre ? .75 : 1.05; som('nado', v * (vista.sub ? .5 : 1), o[1]); } p.kp = k; return; }
@@ -38,5 +39,5 @@ export function ambiente(dt) {
   if (h > 5.6 && h < 6.6) { if (!galou) { galou = 1; const g = Object.values(J.bichos).find(b => b.k === 'galinha' && b.own); if (g) em('galo', g.x, g.z, 60); } } else galou = 0;
   // motores: o seu e os dos amigos
   const m = { serra: [0, 1, 0], serraC: [0, 1, 0], roca: [0, 1, 0] }; for (const p of [eu, ...Object.values(J.outros)]) { if (p.x == null || !(p.fer === 'motosserra' || p.fer === 'rocadeira')) continue; const li = p.motor || 0, le = p === eu ? eu.motT > 0 : 0; if (!li && !le) continue; const o = p === eu ? [1, 0] : onde(p.x, p.z, 45); if (!o) continue; const poe = (k, v, r) => { v *= o[0]; if (v > m[k][0]) m[k] = [v, r, o[1]]; }; if (p.fer === 'rocadeira') poe('roca', li ? .5 : .2, li ? (p.corta ? 2.05 : 2.35) : 1.1); else if (p.corta && li) { poe('serraC', .55, .94); poe('serra', .2, .9); } else poe('serra', li ? .45 : .16, li ? 1.18 : .55); }
-  for (const k in m) laco(k, ...m[k]);
+  for (const k in m) laco(k, ...m[k]); motoresCarro();
 }

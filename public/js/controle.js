@@ -1,7 +1,7 @@
 /* Controle de videogame (PS4, Xbox e parecidos) e controle remoto da TV nos menus. */
 import { vista } from './cena.js';
 import { J, eu, inp } from './jogo.js';
-import { ligaSom, som } from './som.js';
+import { ligaSom, som } from './som.js'; import { D as DC, marcha } from './carros.js';
 const B = { X: 0, O: 1, Q: 2, T: 3, L1: 4, R1: 5, L2: 6, R2: 7, SH: 8, OPT: 9, L3: 10, R3: 11, C: 12, BX: 13, E: 14, D: 15 };
 const $ = s => document.querySelector(s), morto = v => { const a = Math.abs(v || 0); return a < .16 ? 0 : Math.sign(v) * (a - .16) / .84; }, lim = (v, a, b) => v < a ? a : v > b ? b : v;
 let ant = {}, visto = 0, corre = 0, rep = 0, dir = '', foco = 0, mexeu = 0, painelAnt = null;
@@ -39,6 +39,10 @@ export function controle(dt, F) {
   const nd = s.b[B.C] || (p && ly < -.5) ? 'c' : s.b[B.BX] || (p && ly > .5) ? 'b' : s.b[B.E] || (p && lx < -.5) ? 'e' : s.b[B.D] || (p && lx > .5) ? 'd' : ''; let passo = ''; if (nd !== dir) { dir = nd; rep = .38; passo = nd; } else if (nd && (rep -= dt) <= 0) { rep = .13; passo = nd; }
   if (p) { solta(); menu(p, bt, F.voltar); if (passo && $('.painel') === p) anda(passo); if (J.jogando && bt(B.OPT)) F.voltar(); return fimT(); } menu(null);
   if (!J.jogando) return fimT(); const o = F.obra(), ob = o && o.on;
+  if (document.body.classList.contains('dirige')) { // volante: R2 acelera, L2 freia, R1/L1 marcha
+    const cl = k => { const e = document.querySelector('#volante [data-k=' + k + ']'); if (e && e.offsetWidth) e.dispatchEvent(new MouseEvent('mousedown')); }, so = k => { const e = document.querySelector('#volante [data-k=' + k + ']'); if (e) e.dispatchEvent(new MouseEvent('mouseup')); }; inp.x = lx; inp.y = ly; inp.g = inp.a = inp.j = inp.desce = 0; vista.yaw -= rx * dt * 2.6; vista.pit = lim(vista.pit - ry * dt * 1.8, -1.4, .6); DC.ac = s.b[B.R2] ? 1 : 0; DC.fr = s.b[B.L2] ? 1 : 0;
+    if (bt(B.O)) cl('sair'); else if (bt(B.T)) cl('cam'); else if (bt(B.C)) cl('farol'); else if (bt(B.E)) cl('se'); else if (bt(B.D)) cl('sd'); else if (bt(B.BX)) { cl('tampa'); cl('cavar'); } else if (bt(B.OPT)) F.pausa(); else if (bt(B.L3)) cl('modo'); else if (bt(B.R3)) cl('eng'); if (bt(B.Q)) cl('buz'); if (ant[B.Q] && !s.b[B.Q]) so('buz');
+    if (document.body.classList.contains('cava')) { if (bt(B.R2)) cl('cava'); if (bt(B.L2)) cl('desp'); DC.ac = DC.fr = 0; DC.lan = s.b[B.R1] ? 1 : s.b[B.L1] ? -1 : 0; } else { if (bt(B.R1)) DC.auto ? cl('re') : marcha(1); if (bt(B.L1) && !DC.auto) marcha(-1); DC.bas = s.b[B.X] ? 1 : s.b[B.SH] ? -1 : 0; } return fimT(); }
   if (!ob || !vista.obra) { inp.x = lx; inp.y = ly; const m = Math.hypot(lx, ly); if (bt(B.L3)) corre = 1; if (m < .3) corre = 0; inp.corre = corre; if (vista.fp) { const c = v => v * (.45 + Math.abs(v) * .55); vista.yaw -= c(rx) * dt * 3; vista.pit = lim(vista.pit - c(ry) * dt * 2.1, -1.4, 1.35); } else vista.d = lim(vista.d + ry * dt * 9, 6, 22); }
   if (ob) { // de cima, o analógico leva a mira
     if (vista.obra) { inp.x = inp.y = 0; const v = 7 * dt * vista.d / 13; o.cx = lim(o.cx + (lx + rx * .5) * v, eu.x - 26, eu.x + 26); o.cz = lim(o.cz + (ly + ry * .5) * v, eu.z - 26, eu.z + 26); }

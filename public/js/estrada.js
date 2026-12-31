@@ -35,4 +35,8 @@ export function cava(i, s) {
   const x = i % W, z = i / W | 0; if (x < 4 || z < 4 || x > W - 5 || z > W - 5) return 'Longe demais'; if (viaC[i] > 1) return 'Aqui passa a estrada'; const n = natEm(i); if (n && NAT[n.k].s) return 'Tire isso daqui antes'; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (obraEm(i + b * W + a)) return 'Muito perto da construção';
   const out = {}, h = alt(x + .5, z + .5); if (s < 0 ? h < -4 : h > 11) return s < 0 ? 'Fundo demais' : 'Alto demais'; for (let b = -1; b <= 2; b++) for (let a = -1; a <= 2; a++) { const j = (z + b) * G1 + x + a, m = a >= 0 && a < 2 && b >= 0 && b < 2; if (m || mexe(j)) out[j] = +(rel[j] + s * (m ? .25 : .06) || .01).toFixed(2); } return out;
 }
+// monte (dh > 0) ou buraco (dh < 0) redondo: é o que a escavadeira e a caçamba fazem. Vale em qualquer lugar sem construção
+export function monte(x, z, r, dh) {
+  if (x < 6 || z < 6 || x > W - 6 || z > W - 6) return 'Longe demais'; const h0 = alt(x, z); if (dh < 0 ? h0 < -5 : h0 > 12) return dh < 0 ? 'Fundo demais' : 'Alto demais'; if (obraEm((z | 0) * W + (x | 0))) return 'Tem construção aqui'; const out = {}; for (let Z = Math.floor(z - r - 1); Z <= z + r + 1; Z++) for (let X = Math.floor(x - r - 1); X <= x + r + 1; X++) { const d = Math.hypot(X - x, Z - z); if (d > r + .9) continue; let ok = 1; for (const [a, b] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) if (obraEm((Z + b) * W + X + a)) ok = 0; if (!ok) continue; const j = Z * G1 + X; out[j] = +(rel[j] + dh * (1 - sm(d / (r + .9))) * 1.15 || .01).toFixed(2); } return out;
+}
 export const viaEm = (x, z) => { let m = null, md = 0; for (const id in M.S.vias) { const v = M.S.vias[id], s = v[1] / 2 - dist(x, z, v)[0]; if (s > md) { md = s; m = id; } } return m; };

@@ -119,12 +119,13 @@ export function refazCasas() { // acha cômodos cercados de paredes: esses ganha
     if (ok) { id++; cel.forEach(i => comodo[i] = id); casas.push({ id, cel, porta, bl, alv: alv > tot / 2 }); } }
   return casas;
 }
-/* quem: 0 jogador, 1 bicho, 2 jangada, 3 montado */
+export const CARB = { f: null }; // colisão com veículos (carros.js)
+/* quem: 0 jogador, 1 bicho, 2 jangada, 3 montado, 4 veículo */
 export function bate(x, z, r, quem, h) { // h: altura dos pés, para passar por cima do que é baixo
-  if (x < 1.5 || z < 1.5 || x > W - 1.5 || z > W - 1.5) return true; let hc = alt(x, z); if (quem === 2) return hc > -.28; if (hc < CHAO && ponteEm(x, z)) hc = CHAO; if ((quem === 1 ? hc < -.02 : quem === 3 ? hc < -.9 : 0) || (hc > 7.2 && noMonte(x, z))) return true; const pe = h == null ? hc : h; if (tocas.length && bateToca(x, z, r)) return true; if (bateB(x, z, r, pe, quem === 1 ? .9 : 1.62)) return true; const alto = pe - hc; const S = M.S, cx = x | 0, cz = z | 0;
+  if (x < 1.5 || z < 1.5 || x > W - 1.5 || z > W - 1.5) return true; let hc = alt(x, z); if (quem === 2) return hc > -.28; if (hc < CHAO && ponteEm(x, z)) hc = CHAO; if ((quem === 1 ? hc < -.02 : quem === 3 ? hc < -.9 : quem === 4 ? hc < -.55 : 0) || (hc > 7.2 && noMonte(x, z))) return true; const pe = h == null ? hc : h; if (tocas.length && bateToca(x, z, r)) return true; if (quem !== 4 && CARB.f && CARB.f(x, z, r)) return true; if (bateB(x, z, r, pe, quem === 1 ? .9 : 1.62)) return true; const alto = pe - hc; const S = M.S, cx = x | 0, cz = z | 0;
   for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
     const X = cx + a, Z = cz + b, i = Z * W + X; if (occ[i] && alto < 1.4) { const px = clamp(x, X, X + 1), pz = clamp(z, Z, Z + 1); if (Math.hypot(px - x, pz - z) < r - .04) return true; }
-    const n = natEm(i); if (n && NAT[n.k].s && Math.hypot(X + .5 - x, Z + .5 - z) < NAT[n.k].s + r) return true; const pl = S.pl[i]; if (pl && PECAS[pl.k].arv && Math.hypot(X + .5 - x, Z + .5 - z) < .25 + r) return true;
+    const n = natEm(i); if (n && NAT[n.k].s && !(quem === 4 && NAT[n.k].peq) && Math.hypot(X + .5 - x, Z + .5 - z) < NAT[n.k].s + r) return true; const pl = S.pl[i]; if (pl && PECAS[pl.k].arv && Math.hypot(X + .5 - x, Z + .5 - z) < .25 + r) return true;
     for (let o = 0; o < 2; o++) { const w = S.par[i * 2 + o]; if (!w || (PECAS[w.k].abre && quem !== 1) || alto > (PECAS[w.k].par ? 2.2 : .95)) continue; const px = o ? X : clamp(x, X, X + 1), pz = o ? clamp(z, Z, Z + 1) : Z; if (Math.hypot(px - x, pz - z) < r + .05) return true; }
   } return false;
 }
