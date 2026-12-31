@@ -68,3 +68,10 @@ Os blocos de `FINO` (`mundo.js`) ocupam uma casa inteira no mapa, mas são desen
 `npm install`, depois `npm run dev`, e abra `http://localhost:8787/?pc=1` (WASD anda, espaço pula, F ataca, E usa, 1 a 9 escolhe o item, B constrói, I abre a mochila).
 
 A versão antiga, inspirada em Marabá, está na branch `irmaos-antigo`.
+
+## Comércio, energia, jogos e música
+- `loja.js`: `garanteLoja()` escolhe um terreno plano e vazio perto do começo e guarda em `M.S.loj[0] = [x, z]` (só o dono da sala, uma vez por ilha). `SEC` e `TAPA` em `modloja.js` são as prateleiras e o que barra a passagem. `LOJ` em `mundo.js` liga isso à colisão. Os três atendentes são calculados em cada aparelho, não estão em `J.bichos` e por isso ninguém consegue feri-los.
+- Troca: `VAL` é quanto vale o que se oferece e `PRE`, o preço. No criativo é só pegar.
+- Todo móvel e veículo também é item `pc_nome` (`ITENS`, campo `casa`). Peça com custo `pc_...` só se consegue no comércio.
+- `coisas.js`: `energia()` liga placas e postes (`AL` alcance entre postes, `SERVE` alcance até o aparelho) e desenha os fios. `botaoDe` é o botão de cada móvel e `acaoMao`, o do item na mão.
+- `jogos.js`: dominó, cartas, sinuca, videogame, instrumentos e estúdio. Quem abre a mesa é o mestre e manda o estado (`jg`); os outros mandam jogadas (`jp`). Regras em `REG`. Nomes e desenhos próprios, sem marca.

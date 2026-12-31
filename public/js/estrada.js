@@ -1,7 +1,7 @@
 /* Estradas, trilhas, terra capinada e terreno mexido.
    M.S.vias[id] = [tipo, largura, x1, z1, x2, z2]; M.S.sol[casa] = 1 terra limpa, 2 terra arada; M.S.tr[canto] = altura nova do terreno */
 import { W, CHAO, NAT } from './config.js';
-import { M, G1, rel, natEm, nat, viaC, occ, tap, coluna, clamp, mix, sm, alt } from './mundo.js';
+import { M, G1, rel, natEm, nat, viaC, occ, tap, coluna, clamp, mix, sm, alt, LOJ } from './mundo.js';
 export const VIA = { trilha: 1, estrada: 2, asfalto: 3 }, NOMEVIA = ['', 'trilha', 'estrada', 'asfalto'];
 // textura que pinta o chão: R distância até a beira da terra batida, G do asfalto, B terra arada, A distância até o meio da pista
 export const tinta = new Uint8Array(W * W * 4);
@@ -13,7 +13,7 @@ export function pinta() {
   for (const id in S.vias) { const v = S.vias[id]; cada(v, v[1] / 2 + 2.5, (x, z, i) => { const [d, , l] = dist(x + .5, z + .5, v), s = v[1] / 2 - d; if (s < -2) return; const c = i * 4 + (v[0] === 3 ? 1 : 0); tinta[c] = Math.max(tinta[c], cod(s)); const p = s + v[0] * 10; if (me[i] == null || p > me[i]) { me[i] = p; tinta[i * 4 + 3] = v[0] === 1 ? 255 : clamp(128 + l * 31, 0, 250); } if (s > -.25) viaC[i] = Math.max(viaC[i], v[0]); }); }
   for (const i in S.sol) { tinta[i * 4] = Math.max(tinta[i * 4], cod(.85)); if (S.sol[i] === 2) tinta[i * 4 + 2] = 255; }
 }
-const obraEm = i => { const S = M.S; return S.piso[i] || S.pl[i] || occ[i] || tap[i] || S.par[i * 2] || S.par[i * 2 + 1] || coluna(i).some(b => b[1] !== 'ponte' && b[0] < 5); };
+const obraEm = i => { const S = M.S; return LOJ.veta(i) || S.piso[i] || S.pl[i] || occ[i] || tap[i] || S.par[i * 2] || S.par[i * 2 + 1] || coluna(i).some(b => b[1] !== 'ponte' && b[0] < 5); };
 const mexe = v => { const x = v % G1, z = v / G1 | 0; for (const [a, b] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) { const i = (z + b) * W + x + a; if (viaC[i] > 1 || obraEm(i)) return false; } return true; };
 // dá para passar uma estrada aqui? devolve { e motivo, arv árvores no caminho }
 export function olhaVia(v, solto) {

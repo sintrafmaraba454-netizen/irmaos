@@ -1,7 +1,7 @@
 /* Controle de videogame (PS4, Xbox e parecidos) e controle remoto da TV nos menus. */
 import { vista } from './cena.js';
 import { J, eu, inp } from './jogo.js';
-import { ligaSom, som } from './som.js'; import { D as DC, marcha } from './carros.js';
+import { ligaSom, som } from './som.js'; import { K as KC, D as DC, marcha } from './carros.js';
 const B = { X: 0, O: 1, Q: 2, T: 3, L1: 4, R1: 5, L2: 6, R2: 7, SH: 8, OPT: 9, L3: 10, R3: 11, C: 12, BX: 13, E: 14, D: 15 };
 const $ = s => document.querySelector(s), morto = v => { const a = Math.abs(v || 0); return a < .16 ? 0 : Math.sign(v) * (a - .16) / .84; }, lim = (v, a, b) => v < a ? a : v > b ? b : v;
 let ant = {}, visto = 0, corre = 0, rep = 0, dir = '', foco = 0, mexeu = 0, painelAnt = null;
@@ -37,6 +37,7 @@ export function controle(dt, F) {
   document.documentElement.classList.toggle('ctl', Date.now() - visto < 120000); const bt = i => s.b[i] && !ant[i], fimT = () => { ant = s.b.slice(); };
   // direção com repetição, para menus e abas
   const nd = s.b[B.C] || (p && ly < -.5) ? 'c' : s.b[B.BX] || (p && ly > .5) ? 'b' : s.b[B.E] || (p && lx < -.5) ? 'e' : s.b[B.D] || (p && lx > .5) ? 'd' : ''; let passo = ''; if (nd !== dir) { dir = nd; rep = .38; passo = nd; } else if (nd && (rep -= dt) <= 0) { rep = .13; passo = nd; }
+  if (p && KC.ctl) { solta(); const d = s.b[B.C] || ly < -.5 ? 'c' : s.b[B.BX] || ly > .5 ? 'b' : s.b[B.E] || lx < -.5 ? 'e' : s.b[B.D] || lx > .5 ? 'd' : 0; if (d !== KC.cd || bt(B.X)) KC.ctl(KC.cd = d, bt(B.X)); if (bt(B.O)) F.voltar(); return fimT(); }
   if (p) { solta(); menu(p, bt, F.voltar); if (passo && $('.painel') === p) anda(passo); if (J.jogando && bt(B.OPT)) F.voltar(); return fimT(); } menu(null);
   if (!J.jogando) return fimT(); const o = F.obra(), ob = o && o.on;
   if (document.body.classList.contains('dirige')) { // volante: R2 acelera, L2 freia, R1/L1 marcha

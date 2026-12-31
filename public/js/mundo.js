@@ -109,8 +109,8 @@ export const naForma = (i, q, x, z, r = 0) => !FINO[q[1]] || rets(formaB(i, q)).
 export function topoB(b, x, z) { const y = yN(b[0]); return b[1] === 'escada' ? y + (sobeT(b[2], x, z) > .5 ? 1 : .5) : b[1] === 'telha' ? y + .1 + .5 * sobeT(b[2], x, z) : y + PECAS[b[1]].u * .5; }
 export const nivelTopo = i => { let m = Math.ceil((alt(i % W + .5, (i / W | 0) + .5) - CHAO) / .5 - .3); for (const b of coluna(i)) m = Math.max(m, b[0] + PECAS[b[1]].u); return m; };
 export const blocoEm = (i, n) => coluna(i).find(b => n >= b[0] && n < b[0] + PECAS[b[1]].u);
-export function apoio(x, z, h, r = .2) { let m = -99; for (const [a, b] of [[0, 0], [-r, -r], [r, -r], [-r, r], [r, r]]) { const X = x + a, Z = z + b; for (const q of coluna((Z | 0) * W + (X | 0))) { const t = topoB(q, X, Z); if (t <= h + .56 && t > m && naForma((Z | 0) * W + (X | 0), q, X, Z)) m = t; } } return m; }
-export function tetoB(x, z, h) { let m = 99; for (const q of coluna((z | 0) * W + (x | 0))) { const y = yN(q[0]); if (y > h + .9 && y < m && naForma((z | 0) * W + (x | 0), q, x, z, .1)) m = y; } return m; }
+export function apoio(x, z, h, r = .2) { let m = LOJ.topo ? LOJ.topo(x, z, h) : -99; for (const [a, b] of [[0, 0], [-r, -r], [r, -r], [-r, r], [r, r]]) { const X = x + a, Z = z + b; for (const q of coluna((Z | 0) * W + (X | 0))) { const t = topoB(q, X, Z); if (t <= h + .56 && t > m && naForma((Z | 0) * W + (X | 0), q, X, Z)) m = t; } } return m; }
+export function tetoB(x, z, h) { let m = LOJ.teto ? LOJ.teto(x, z, h) : 99; for (const q of coluna((z | 0) * W + (x | 0))) { const y = yN(q[0]); if (y > h + .9 && y < m && naForma((z | 0) * W + (x | 0), q, x, z, .1)) m = y; } return m; }
 function bateB(x, z, r, h, alto) { for (let Z = Math.floor(z - r); Z <= Math.floor(z + r); Z++) for (let X = Math.floor(x - r); X <= Math.floor(x + r); X++) for (const q of coluna(Z * W + X)) { const y = yN(q[0]); if (y >= h + alto) continue; const px = clamp(x, X + .001, X + .999), pz = clamp(z, Z + .001, Z + .999); if (topoB(q, px, pz) <= h + .56) continue; if (FINO[q[1]]) { if (naForma(Z * W + X, q, x, z, r)) return true; } else if (PECAS[q[1]].fino) { if (Math.hypot(X + .5 - x, Z + .5 - z) < .2 + r) return true; } else return true; } return false; }
 const murado = i => { const c = coluna(i); return c.length > 1 && c.some(b => b[0] < 2 && b[0] + PECAS[b[1]].u > 0 && !PECAS[b[1]].fino) && c.some(b => b[0] < 4 && b[0] + PECAS[b[1]].u > 2 && !PECAS[b[1]].fino); };
 // raio do olhar contra blocos e chão: devolve o bloco tocado e a célula vizinha livre
@@ -129,10 +129,11 @@ export function refazCasas() { // acha cômodos cercados de paredes: esses ganha
     if (ok) { id++; cel.forEach(i => comodo[i] = id); casas.push({ id, cel, porta, bl, alv: alv > tot / 2 }); } }
   return casas;
 }
+export const LOJ = { f: null, topo: null, teto: null, veta: () => false }; // o comércio (loja.js)
 export const CARB = { f: null }; // colisão com veículos (carros.js)
 /* quem: 0 jogador, 1 bicho, 2 jangada, 3 montado, 4 veículo */
 export function bate(x, z, r, quem, h) { // h: altura dos pés, para passar por cima do que é baixo
-  if (x < 1.5 || z < 1.5 || x > W - 1.5 || z > W - 1.5) return true; let hc = alt(x, z); if (quem === 2) return hc > -.28; if (hc < CHAO && ponteEm(x, z)) hc = CHAO; if ((quem === 1 ? hc < -.02 : quem === 3 ? hc < -.9 : quem === 4 ? hc < -.55 : 0) || (hc > 7.2 && noMonte(x, z) && !(h > hc + 1))) return true; const pe = h == null ? hc : h, voo = pe > hc + 4.5; if (tocas.length && !voo && bateToca(x, z, r)) return true; if (quem !== 4 && !voo && CARB.f && CARB.f(x, z, r)) return true; if (bateB(x, z, r, pe, quem === 1 ? .9 : 1.62)) return true; const alto = pe - hc; const S = M.S, cx = x | 0, cz = z | 0;
+  if (x < 1.5 || z < 1.5 || x > W - 1.5 || z > W - 1.5) return true; let hc = alt(x, z); if (quem === 2) return hc > -.28; if (hc < CHAO && ponteEm(x, z)) hc = CHAO; if ((quem === 1 ? hc < -.02 : quem === 3 ? hc < -.9 : quem === 4 ? hc < -.55 : 0) || (hc > 7.2 && noMonte(x, z) && !(h > hc + 1))) return true; const pe = h == null ? hc : h, voo = pe > hc + 4.5; if (tocas.length && !voo && bateToca(x, z, r)) return true; if (quem !== 4 && !voo && CARB.f && CARB.f(x, z, r)) return true; if (LOJ.f && LOJ.f(x, z, r, pe, quem)) return true; if (bateB(x, z, r, pe, quem === 1 ? .9 : 1.62)) return true; const alto = pe - hc; const S = M.S, cx = x | 0, cz = z | 0;
   for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
     const X = cx + a, Z = cz + b, i = Z * W + X; if (occ[i] && alto < 1.4) { const px = clamp(x, X, X + 1), pz = clamp(z, Z, Z + 1); if (Math.hypot(px - x, pz - z) < r - .04) return true; }
     const n = !voo && natEm(i); if (n && NAT[n.k].s && !(quem === 4 && NAT[n.k].peq) && Math.hypot(X + .5 - x, Z + .5 - z) < NAT[n.k].s + r) return true; const pl = !voo && S.pl[i]; if (pl && PECAS[pl.k].arv && Math.hypot(X + .5 - x, Z + .5 - z) < .25 + r) return true;
@@ -140,7 +141,7 @@ export function bate(x, z, r, quem, h) { // h: altura dos pés, para passar por 
   } return false;
 }
 export function podePor(k, x, z, r, n) { // devolve '' se pode ou o motivo
-  const p = PECAS[k], S = M.S, i = z * W + x; if (x < 2 || z < 2 || x > W - 4 || z > W - 4) return 'Longe demais';
+  const p = PECAS[k], S = M.S, i = z * W + x; if (x < 2 || z < 2 || x > W - 4 || z > W - 4) return 'Longe demais'; if (LOJ.veta(i)) return 'Aqui é o comércio';
   if (p.t === 'jangada') return alt(x + .5, z + .5) < -.35 ? '' : 'Precisa ser na água';
   if (p.t === 'bloco') { const y = yN(n), a = alt(x + .5, z + .5); if (n > 23) return 'Alto demais'; if (n < -12 || y + p.u * .5 < a + .06) return 'Dentro da terra'; if (dura(i) && y < a + 5) return 'Tire a árvore ou pedra antes'; if (S.pl[i] && y < a + 1.5) return 'Tem planta aqui'; if (occ[i] && y < a + 1.9) return 'Tem algo aqui'; for (let q = 0; q < p.u; q++) if (blocoEm(i, n + q)) return 'Já tem bloco aqui'; if (p.ponte && a > .95) return 'Ponte vai em cima da água'; if (y > a + .55 && !p.telha && !p.ponte) { let ok = S.piso[i] && n < 2; if (blocoEm(i, n - 1) || blocoEm(i, n + p.u)) ok = 1; for (const j of [i - 1, i + 1, i - W, i + W]) if (coluna(j).some(b => b[0] <= n + p.u && b[0] + PECAS[b[1]].u >= n)) ok = 1; for (const [e] of VIZ(i)) if (S.par[e] && PECAS[S.par[e].k].par && n <= 5) ok = 1; if (!ok) return 'Precisa encostar em outra peça'; } return ''; }
   const cheio = j => coluna(j).some(b => b[0] < 3 && b[0] + PECAS[b[1]].u > 0);
