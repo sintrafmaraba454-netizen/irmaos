@@ -6,16 +6,21 @@ export class Sala extends DurableObject {
   todos() { return this.ctx.getWebSockets().map(ws => ({ ws, a: ws.deserializeAttachment() || {} })).filter(o => o.a.id && !o.a.fim); }
   manda(ws, m) { try { ws.send(typeof m === 'string' ? m : '_|' + JSON.stringify(m)); } catch (e) { } }
   async fetch(req) {
+    if (req.method === 'DELETE') { // só quem criou a ilha tem a chave
+      const k = await this.ctx.storage.get('chave'), S = await this.ctx.storage.get('S'); if (!S) return new Response('vazia', { status: 404 }); if (!k || req.headers.get('X-Chave') !== k) return new Response('sem chave', { status: 403 });
+      if (this.todos().length) return new Response('tem gente', { status: 409 }); await this.ctx.storage.deleteAll(); return new Response('ok');
+    }
     const u = new URL(req.url), id = u.searchParams.get('id') || '', novo = u.searchParams.get('novo') === '1';
     if (req.headers.get('Upgrade') !== 'websocket' || !/^[a-z0-9]{6,12}$/.test(id)) return new Response('Use o jogo para entrar', { status: 400 });
     const [cli, srv] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(srv);
     let l = this.todos(); l.filter(o => o.a.id === id).forEach(o => this.sai(o.ws, o.a, true)); l = this.todos();
-    const S = await this.ctx.storage.get('S');
-    if (!l.length && !S && !novo) { this.manda(srv, { t: '_vazia' }); srv.close(1000, 'vazia'); return new Response(null, { status: 101, webSocket: cli }); }
-    if (l.length >= 8) { this.manda(srv, { t: '_cheia' }); srv.close(1000, 'cheia'); return new Response(null, { status: 101, webSocket: cli }); }
+    const S = await this.ctx.storage.get('S'), pr = (req.headers.get('Sec-WebSocket-Protocol') || '').split(',').map(s => s.trim()), ch = pr.find(s => /^k[0-9a-f]{32}$/.test(s)), H = pr.includes('sv') ? { 'Sec-WebSocket-Protocol': 'sv' } : {};
+    if (!l.length && !S && novo && ch && !(await this.ctx.storage.get('chave'))) await this.ctx.storage.put('chave', ch.slice(1));
+    if (!l.length && !S && !novo) { this.manda(srv, { t: '_vazia' }); srv.close(1000, 'vazia'); return new Response(null, { status: 101, webSocket: cli, headers: H }); }
+    if (l.length >= 8) { this.manda(srv, { t: '_cheia' }); srv.close(1000, 'cheia'); return new Response(null, { status: 101, webSocket: cli, headers: H }); }
     const dono = !l.some(o => o.a.dono); srv.serializeAttachment({ id, dono }); if (dono) this.ult = Date.now();
     this.manda(srv, { t: '_ola', dono, quem: dono ? id : l.find(o => o.a.dono).a.id, S: dono && S ? S : null });
-    return new Response(null, { status: 101, webSocket: cli });
+    return new Response(null, { status: 101, webSocket: cli, headers: H });
   }
   sai(ws, a, calado) {
     ws.serializeAttachment({ ...a, fim: 1 }); try { ws.close(1000, 'saiu'); } catch (e) { } const l = this.todos();
