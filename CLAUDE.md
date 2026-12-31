@@ -30,6 +30,9 @@ Um celular da sala (o "dono") calcula o mundo e confere as ações; os outros en
 ## Altura e blocos
 `eu.py` é a altura dos pés no mundo (`corpo()` em `jogo.js` cuida de queda, degrau, nado e escalada). Blocos ficam em `M.S.blo[coluna] = [[nível, tipo, giro]]`, com níveis de meio metro a partir de `CHAO`. `M.S.lg` diz se o lago é grande (1) ou pequeno (0, ilhas antigas com construção na beira).
 
+## Peças que se emendam
+`montaPecas` em `cena.js` junta janelas vizinhas (`janelaM1..3`), blocos de vidro (`vidro()`) e toras (`tora()`: tronco só nas faces livres). Nada disso é salvo: é decidido na hora de desenhar. Peças com `telha` não precisam de apoio. `tiraV` tira várias de uma vez.
+
 ## Modos
 `M.S.modo` é `'c'` no criativo (vale para a ilha toda; `livre()` em `jogo.js`). No criativo `inv()` devolve tudo liberado e a mochila da sobrevivência fica parada em `M.S.inv`.
 
