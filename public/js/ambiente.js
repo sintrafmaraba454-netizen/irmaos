@@ -1,13 +1,13 @@
 /* O que se ouve em volta: passos, vozes dos bichos, água, vento, fogo, noite e motores. Cada celular calcula o seu. */
 import { W, CHAO, LAGO, NAT, PECAS, BICHOS, CRESCE } from './config.js';
-import { M, clamp, alt, costa, mata, comodo, coluna, topoB } from './mundo.js';
+import { viaC, rio, M, clamp, alt, costa, mata, comodo, coluna, topoB } from './mundo.js';
 import { vista, fogos } from './cena.js';
 import { J, eu, noite, hora } from './jogo.js';
 import { som, em, onde, ouve, laco, passo1, abafa } from './som.js';
-const DURO = { bMadeira: 1, bTora: 1, laje: 1, escada: 1, pilar: 1 };
+const DURO = { ponte: 1, bMadeira: 1, bTora: 1, laje: 1, escada: 1, pilar: 1 };
 export function piso(x, z, py) { // de que é feito o chão onde a pessoa pisa
-  const h = alt(x, z), i = (z | 0) * W + (x | 0), S = M.S; for (const b of coluna(i)) if (Math.abs(topoB(b, x, z) - py) < .2) return DURO[b[1]] ? 'p_madeira' : 'p_pedra'; if (S.piso[i]) return { pisoM: 'p_madeira', pisoP: 'p_pedra' }[S.piso[i].k] || 'p_folha';
-  if (h < -.02) return 'p_agua'; if (h > 3.4) return 'p_pedra'; const d = costa(x, z); if (d < 6.5) return 'p_areia'; return mata(x, z) > .5 ? 'p_folha' : 'p_grama';
+  const h = alt(x, z), i = (z | 0) * W + (x | 0), S = M.S; for (const b of coluna(i)) if (Math.abs(topoB(b, x, z) - py) < .2) return DURO[b[1]] ? 'p_madeira' : 'p_pedra'; if (S.piso[i]) return { pisoM: 'p_madeira', pisoP: 'p_pedra' }[S.piso[i].k] || 'p_folha'; if (viaC[i] === 3) return 'p_pedra'; if (viaC[i] || S.sol[i]) return 'p_areia';
+  if (h < -.02) return 'p_agua'; if (h > (x < 128 && z < 128 ? 3.4 : 10)) return 'p_pedra'; const d = costa(x, z); if (d < 6.5) return 'p_areia'; return mata(x, z) > .5 ? 'p_folha' : 'p_grama';
 }
 function passos(p, meu) {
   if (p.x == null) return; const o = meu ? [1, 0] : onde(p.x, p.z, 15); if (!o) return; const k = Math.floor((p.an || 0) / Math.PI), py = p.py ?? alt(p.x, p.z); if (p.kp == null) p.kp = k; const v = o[0] * (meu ? .5 : .75);
@@ -30,7 +30,7 @@ let tAve = 3, tSapo = 4, tFolha = 6, tOnda = 0, galou = 0, tF = 0, pF = null;
 export function ambiente(dt) {
   ouve.x = eu.x; ouve.z = eu.z; ouve.yaw = vista.fp ? vista.yaw : Math.PI; const n = noite(), h = hora(), x = eu.x, z = eu.z, casa = comodo[(z | 0) * W + (x | 0)] > 0, fora = casa ? .4 : 1, f = mata(x, z), sub = !!vista.sub; abafa(sub);
   eu.dtS = dt; passos(eu, 1); for (const k in J.outros) { J.outros[k].dtS = dt; passos(J.outros[k]); } bichos(dt, n);
-  const dm = Math.max(0, costa(x, z)), dl = Math.max(0, Math.hypot((x - LAGO.x) / LAGO.rx, (z - LAGO.z) / LAGO.rz) - 1) * LAGO.rx;
+  const dm = Math.max(0, costa(x, z)), dl0 = Math.max(0, Math.hypot((x - LAGO.x) / LAGO.rx, (z - LAGO.z) / LAGO.rz) - 1) * LAGO.rx, dl = Math.min(dl0, Math.max(0, -rio(x, z)[0]));
   laco('mar', sub ? .3 : clamp(1 - dm / 26, 0, 1) ** 1.6 * .4 * fora, sub ? .6 : 1); laco('vento', (.05 + f * .06 + clamp((alt(x, z) - 2) / 6, 0, 1) * .16) * fora * (.8 + Math.sin(M.S.t * .21) * .35), .9 + Math.sin(M.S.t * .13) * .12);
   laco('grilos', n && !sub ? .2 * fora : 0); laco('brejo', n && !sub ? clamp(1 - dl / 16, 0, 1) * .22 * fora : 0);
   if ((tF -= dt) <= 0) { tF = .3; pF = null; let md = 10; for (const q of fogos) { if (q.k === 'lampiao') continue; const d = Math.hypot(q.x - x, q.z - z); if (d < md) { md = d; pF = q; } } } { const o = pF && onde(pF.x, pF.z, 10); laco('fogo', o ? o[0] * (pF.k === 'tocha' ? .22 : .5) : 0, 1, o ? o[1] : 0); }

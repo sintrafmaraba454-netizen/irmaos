@@ -16,6 +16,7 @@ Roda de graça no Cloudflare Workers. O servidor das salas é o `worker.js` (Dur
 - `public/js/fauna.js`: comportamento de pássaros, jacaré, sucuri, piranha e armadilhas.
 - `public/tex/`: fotos de chão, casca e folhas, com a licença em `LICENCA.txt`. São carregadas antes dos modelos.
 - `public/js/jogo.js`: regras, comportamento dos bichos e mensagens entre os celulares.
+- `public/js/estrada.js`: estradas, trilhas, enxada, pá e terreno mexido.
 - `public/js/queda.js`: árvore que racha, tomba e esmaga (casa, móveis, bichos, pessoas). Só o dono da sala decide o que quebrou; todos desenham a queda. `NAT[..].tomba` marca quem cai e `peq` quem se arranca com a mão.
 - `public/js/som.js`: motor de som. `som(k)` toca aqui, `em(k,x,z)` toca no lugar, `laco(k,volume)` é som contínuo. Gravações em `public/som/`, com a licença e os créditos em `LICENCA.txt` (três são CC BY: manter o crédito).
 - `public/js/ambiente.js`: passos por tipo de chão, vozes dos bichos, mar, vento, noite, fogo e motores.
@@ -29,6 +30,12 @@ Um celular da sala (o "dono") calcula o mundo e confere as ações; os outros en
 
 ## Altura e blocos
 `eu.py` é a altura dos pés no mundo (`corpo()` em `jogo.js` cuida de queda, degrau, nado e escalada). Blocos ficam em `M.S.blo[coluna] = [[nível, tipo, giro]]`, com níveis de meio metro a partir de `CHAO`. `M.S.lg` diz se o lago é grande (1) ou pequeno (0, ilhas antigas com construção na beira).
+
+## Mapa grande
+O mundo tem `W = 320` blocos. A ilha antiga (`W0 = 128`) fica no canto noroeste, com as mesmas coordenadas e o mesmo relevo (`altV`, `costaV`, `mataV`); a terra firme amazônica é `altN`, `costaN`, `mataN`, mais `rio()`, `MORROS`, `CURSOS` e `LAGOA`. Não mude as funções `...V`: há casas salvas em cima delas. `migra(S)` renumera mundos salvos com 128 de largura (`S.w`, `S.v = 2`; o celular guarda uma cópia em `sv_antes_`). `doce(x, z)` diz se a água é doce. O terreno é desenhado em ladrilhos de 32 m (`lad` em `cena.js`), a natureza fica em `natT[ladrilho]` e as árvores têm três modelos: completo, `L` e `LL` (bem longe). Os bichos soltos nascem em volta das pessoas (`povoa`).
+
+## Estradas e terreno
+`public/js/estrada.js`. `M.S.vias[id] = [tipo, largura, x1, z1, x2, z2]` (1 trilha, 2 terra, 3 asfalto), `M.S.sol[casa]` (1 capinada, 2 arada) e `M.S.tr[canto]` (altura nova, por cima de `relB`). `pinta()` transforma tudo na textura `tinta`, lida pelo chão em `cena.js`; `viaC[casa]` diz o tipo de via. `nivela()` alisa o terreno da estrada, `cava()` é a pá e `aplaina()` o terreno plano. A `ponte` é um bloco no nível -1.
 
 ## Peças que se emendam
 `montaPecas` em `cena.js` junta janelas vizinhas (`janelaM1..3`), blocos de vidro (`vidro()`) e toras (`tora()`: tronco só nas faces livres). Nada disso é salvo: é decidido na hora de desenhar. Peças com `telha` não precisam de apoio. `tiraV` tira várias de uma vez.

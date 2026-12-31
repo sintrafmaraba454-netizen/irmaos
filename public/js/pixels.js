@@ -7,6 +7,8 @@ const DES = {
   espada: ['.........XXX', '........XSWX', '.......XSWSX', '......XSWSX.', '.....XSWSX..', '.XX.XSWSX...', '.XGXSWSX....', '..XGXSX.....', '..XGGX......', '.XMXXGX.....', 'XMmX.XX.....', 'XXX.........'],
   machado: ['...XXXX.....', '..XSSSSXXX..', '.XSSSSsXMMX.', 'XSWSSssMMX..', 'XSWSssXMMsX.', 'XSSssXMMXsX.', '.XXXXMMX.XX.', '...XMMX.....', '..XMMX......', '.XMMX.......', 'XMmX........', '.XX.........'],
   picareta: ['...XXXXXX...', '..XSWSSSSX..', '..XXXXsMMsX.', '......XMMsX.', '.....XMMXsSX', '....XMMX.XSX', '...XMMX..XSX', '..XMMX...XSX', '.XMMX....XsX', 'XMmX......X.', 'XmX.........', '.X..........'],
+  enxada: ['......XXXXX.', '.....XSSSSSX', '......XXXsSX', '......XMXXsX', '.....XMMX.X.', '....XMMX....', '...XMMX.....', '..XMMX......', '.XMMX.......', 'XMMX........', 'XmX.........', '.X..........'],
+  pa: ['.......XXXX.', '......XSWSSX', '.....XSWSSSX', '.....XSSSSsX', '.....XXSSsX.', '....XMMXXX..', '...XMMX.....', '..XMMX......', '.XMMX.......', 'XXMX........', 'XGXX........', '.XX.........'],
   arco: ['....XXX.....', '..XXMMMXX...', '.XMMXXXWXX..', '.XMX..XWXX..', 'XMX....XWX..', 'XMX.XXXXWXXX', 'XMXXSWMMWMMX', 'XMX.XXXXWXXX', 'XMX....XWX..', '.XMX..XWX...', '.XMMXXWX....', '..XXMMXX....', '....XX......'],
   lanca: ['........XXXX', '.......XSWSX', '.......XSSWX', '.......XsSSX', '......XMXXX.', '.....XMX....', '....XMX.....', '...XMX......', '..XMX.......', '.XMX........', 'XmX.........', '.X..........'],
   vara: ['.........XX.', '........XMWX', '.......XMXWX', '......XMX.WX', '.....XMX..W.', '....XMX...W.', '...XMX....W.', '..XMX.....W.', '.XMX.....XRX', 'XmX......XWX', 'XX........X.'],
