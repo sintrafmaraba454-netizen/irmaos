@@ -10,6 +10,8 @@ const DES = {
   arco: ['....XXX.....', '..XXMMMXX...', '.XMMXXXWXX..', '.XMX..XWXX..', 'XMX....XWX..', 'XMX.XXXXWXXX', 'XMXXSWMMWMMX', 'XMX.XXXXWXXX', 'XMX....XWX..', '.XMX..XWX...', '.XMMXXWX....', '..XXMMXX....', '....XX......'],
   lanca: ['........XXXX', '.......XSWSX', '.......XSSWX', '.......XsSSX', '......XMXXX.', '.....XMX....', '....XMX.....', '...XMX......', '..XMX.......', '.XMX........', 'XmX.........', '.X..........'],
   vara: ['.........XX.', '........XMWX', '.......XMXWX', '......XMX.WX', '.....XMX..W.', '....XMX...W.', '...XMX....W.', '..XMX.....W.', '.XMX.....XRX', 'XmX......XWX', 'XX........X.'],
+  motosserra: ['...........XX', '.........XXSX', '........XSsX.', '.......XsSX..', '.XXX..XSsX...', 'XRRRXXsSX....', 'XRLRRXSX.....', 'XRRRRRX......', 'XXRRRRX......', 'XDXXRRX......', 'XDX.XXX......', '.XXXX........'].map(l => l.slice(0, 13)),
+  rocadeira: ['XXX..........', 'XRRX.........', 'XRRRX........', '.XRXMX.......', '..XXDMX......', '....XXMX.....', '......XMX....', '.......XMX...', '........XMX..', '......XXXXXX.', '.....XSWSsSsX', '......XXXXXX.'],
   colete: ['.XXX....XXX.', 'XOOOXXXXOOOX', 'XOOOOOOOOOOX', 'XOCOOooOOCOX', '.XXOOooOOXX.', '..XOOooOOX..', '..XOCooCOX..', '..XOOooOOX..', '..XOOooOOX..', '..XXXXXXXX..'],
   mao: ['....XX......', '...XPPXXX...', '...XPPPPPXX.', '...XPPPPPPPX', '.XXXPPPPPPPX', 'XPPXPPPPPPPX', 'XPPPPPPPPPpX', '.XPPPPPPPPpX', '..XPPPPPPpX.', '...XPPPPpX..', '...XppppX...', '...XXXXXX...'],
   pulo: ['.....XX.....', '....XWWX....', '...XWWWWX...', '..XWWWWWWX..', '.XWWWWWWWWX.', 'XXXXWWWWXXXX', '...XWWWWX...', '...XWWWWX...', '...XXXXXX...', '............', '..XXXXXXXX..', '..XWWWWWWX..', '..XXXXXXXX..'],

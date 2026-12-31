@@ -35,6 +35,11 @@ export function geraIlha() {
 }
 export function natEm(i) { const S = M.S; if (S) { if (occ[i] || S.piso[i] || S.pl[i]) return null; const m = S.mods[i]; if (m && !m.vz) return null; } return nat[i] || null; }
 
+// mato rasteiro (o capim baixo que enfeita o chão). S.mods[i].g marca onde foi roçado
+export const temMato = i => { const S = M.S, h = alt(i % W + .5, (i / W | 0) + .5); return h > .82 && h < 4 && !S.piso[i] && !S.pl[i] && !occ[i] && !(S.mods[i] && S.mods[i].g) && !natEm(i); };
+// árvore em pé nesta casa, nativa ou plantada: { k tipo, q regras, e tamanho, a giro, pl plantada }
+export function arvoreEm(i) { const n = natEm(i), x = i % W, z = i / W | 0; if (n) return NAT[n.k].tomba ? { k: n.k, q: NAT[n.k], e: .85 + hash(x, z, 42) * .4, a: hash(x, z, 41) * 6.28, fr: !(M.S.mods[i] && M.S.mods[i].vz > M.S.t) } : null; const l = M.S.pl[i], p = l && PECAS[l.k]; if (!p || !p.arv) return null; const c = (M.S.t - l.t) / p.dur; return c < .5 ? null : { k: p.arv, q: NAT[p.arv], e: .55 + Math.min(1, c) * .45, a: hash(i, 1, 2) * 6.28, pl: 1, fr: c >= 1 && !(l.vz > M.S.t) }; }
+
 // o lago cresceu: só fica grande se não houver nada construído onde a água entraria
 export function preparaLago(S) { if (S.lg == null) { S.lg = 1; const no = i => { const x = i % W + .5, z = (i / W | 0) + .5; return Math.hypot((x - 77) / 13.5, (z - 71) / 10) < 1; }; for (const T of ['piso', 'obj', 'pl']) for (const i in S[T]) if (no(+i)) S.lg = 0; for (const e in S.par) if (no(e >> 1)) S.lg = 0; } const g = S.lg ? 12 : 7; if (LAGO.rx === g && nat.pronta) return false; if (S.lg) Object.assign(LAGO, { x: 77, z: 71, rx: 12, rz: 8.5 }); else Object.assign(LAGO, { x: 76, z: 72, rx: 7, rz: 5 }); geraIlha(); return true; }
 

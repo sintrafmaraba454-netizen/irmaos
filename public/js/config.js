@@ -16,13 +16,13 @@ export const ITENS = {
   peixeA: { n: 'Peixe assado', come: 34 }, carneA: { n: 'Carne assada', come: 45 }, milhoA: { n: 'Milho cozido', come: 24 }, mandiocaA: { n: 'Mandioca cozida', come: 26 }, omelete: { n: 'Omelete', come: 38 }, sopa: { n: 'Sopa de legumes', come: 50, bebe: 30 }, vitamina: { n: 'Vitamina de banana', come: 26, bebe: 40 }, tigela: { n: 'Açaí na tigela', come: 44, bebe: 20 }, salada: { n: 'Salada da horta', come: 40, bebe: 18 }, refogado: { n: 'Couve refogada', come: 34 }, ensopado: { n: 'Ensopado temperado', come: 62, bebe: 24 },
   av_bemtevi: { n: 'Bem-te-vi', ave: 'bemtevi' }, av_sabia: { n: 'Sabiá-laranjeira', ave: 'sabia' }, av_canario: { n: 'Canário-da-terra', ave: 'canario' }, av_sanhaco: { n: 'Sanhaço', ave: 'sanhaco' }, av_tiesangue: { n: 'Tiê-sangue', ave: 'tiesangue' }, av_beijaflor: { n: 'Beija-flor', ave: 'beijaflor' }, av_papagaio: { n: 'Papagaio', ave: 'papagaio' }, av_tucano: { n: 'Tucano', ave: 'tucano' }, av_arara: { n: 'Arara-canindé', ave: 'arara' }, av_araraV: { n: 'Arara-vermelha', ave: 'araraV' },
   arco: { n: 'Arco', fer: 1 }, flecha: { n: 'Flecha' },
-  machado: { n: 'Machado', fer: 1 }, picareta: { n: 'Picareta', fer: 1 }, lanca: { n: 'Lança', fer: 1 }, vara: { n: 'Vara de pesca', fer: 1 }, machadoF: { n: 'Machado de ferro', fer: 1 }, lancaF: { n: 'Lança de ferro', fer: 1 }, colete: { n: 'Colete de couro', fer: 1 }
+  machado: { n: 'Machado', fer: 1 }, picareta: { n: 'Picareta', fer: 1 }, lanca: { n: 'Lança', fer: 1 }, vara: { n: 'Vara de pesca', fer: 1 }, machadoF: { n: 'Machado de ferro', fer: 1 }, lancaF: { n: 'Lança de ferro', fer: 1 }, motosserra: { n: 'Motosserra', fer: 1 }, rocadeira: { n: 'Roçadeira', fer: 1 }, colete: { n: 'Colete de couro', fer: 1 }
 };
 export const CRIAR = [ // b: precisa estar perto da bancada
   { k: 'machado', c: { madeira: 3, pedra: 2, fibra: 2 }, i: 'Corta árvores bem mais rápido' }, { k: 'picareta', c: { madeira: 3, pedra: 3, fibra: 2 }, i: 'Quebra pedra e tira ferro' },
   { k: 'lanca', c: { madeira: 3, pedra: 1, fibra: 2 }, i: 'Para se defender da onça e da raposa' }, { k: 'vara', c: { madeira: 2, fibra: 4 }, i: 'Pesca no mar e no lago' },
   { k: 'arco', c: { madeira: 3, fibra: 5 }, i: 'Atira de longe. Bom para caçar de cima da árvore' }, { k: 'flecha', q: 6, c: { madeira: 1, pedra: 1, fibra: 1 }, i: 'Faz 6 flechas de uma vez' },
-  { k: 'machadoF', c: { madeira: 3, ferro: 4 }, i: 'Derruba árvore em dois golpes', b: 1 }, { k: 'lancaF', c: { madeira: 3, ferro: 4 }, i: 'O dobro do dano', b: 1 }, { k: 'colete', c: { couro: 3, fibra: 6 }, i: 'Mordidas doem metade', b: 1 }
+  { k: 'machadoF', c: { madeira: 3, ferro: 4 }, i: 'Corta árvore em poucos golpes', b: 1 }, { k: 'motosserra', c: { ferro: 8, madeira: 2, couro: 1 }, i: 'Segure para serrar. Derruba árvore em 2 segundos', b: 1 }, { k: 'rocadeira', c: { ferro: 5, madeira: 3, fibra: 4 }, i: 'Segure e ande: limpa capim, moita e mato', b: 1 }, { k: 'lancaF', c: { madeira: 3, ferro: 4 }, i: 'O dobro do dano', b: 1 }, { k: 'colete', c: { couro: 3, fibra: 6 }, i: 'Mordidas doem metade', b: 1 }
 ];
 export const RECEITAS = [
   { k: 'peixeA', c: { peixe: 1 } }, { k: 'carneA', c: { carne: 1 } }, { k: 'milhoA', c: { milho: 1 } }, { k: 'mandiocaA', c: { mandioca: 1 } },
@@ -33,9 +33,10 @@ export const RECEITAS = [
 /* coisas da natureza. hp = golpes com a mão */
 export const NAT = {
   // sobe: altura do galho onde dá para ficar ao escalar
-  arvore: { n: 'árvore', hp: 8, d: { madeira: 5, fibra: 1 }, s: .34, volta: 900, arv: 1, sobe: 3.1, copa: 5.9 }, arvore2: { n: 'árvore', hp: 10, d: { madeira: 7, semente: 1 }, s: .42, volta: 900, arv: 1, sobe: 4.5, copa: 7.9 },
-  coqueiro: { n: 'coqueiro', s: .25, sobe: 3.6, copa: 4.6, fr: 'coco', q: 2, hp: 8, d: { madeira: 3 } }, bananeira: { n: 'bananeira', s: .25, fr: 'banana', q: 3 }, acaizeiro: { n: 'açaizeiro', s: .25, fr: 'acai', q: 3 },
-  moita: { n: 'moita', s: .3, fr: 'frutinha', q: 3 }, capim: { n: 'capim', hp: 1, d: { fibra: 2 }, volta: 240, sem: 1 }, graveto: { n: 'gravetos', hp: 1, d: { madeira: 2 }, volta: 300, pega: 1 }, pedrinha: { n: 'pedras soltas', hp: 1, d: { pedra: 2 }, volta: 300, pega: 1 },
+  // tomba: racha e cai; o que estiver embaixo quebra. raio: tamanho da copa. peq: planta pequena, que se arranca com a mão
+  arvore: { n: 'árvore', hp: 14, tomba: 1, raio: 1.9, tr: .25, d: { madeira: 5, fibra: 1 }, s: .34, volta: 900, arv: 1, sobe: 3.1, copa: 5.9 }, arvore2: { n: 'árvore', hp: 18, tomba: 1, raio: 2.4, tr: .34, d: { madeira: 7, semente: 1 }, s: .42, volta: 900, arv: 1, sobe: 4.5, copa: 7.9 },
+  coqueiro: { n: 'coqueiro', s: .25, sobe: 3.6, copa: 4.6, fr: 'coco', q: 2, hp: 11, tomba: 1, raio: 1.9, tr: .165, d: { madeira: 3 }, volta: 900 }, bananeira: { n: 'bananeira', s: .25, fr: 'banana', q: 3, hp: 5, tomba: 1, raio: 1.2, tr: .16, copa: 2.6, d: { fibra: 3 }, volta: 900 }, acaizeiro: { n: 'açaizeiro', s: .25, fr: 'acai', q: 3, hp: 8, tomba: 1, raio: 1.3, copa: 4.4, d: { madeira: 2, fibra: 1 }, volta: 900 },
+  moita: { n: 'moita', s: .3, fr: 'frutinha', q: 3, hp: 2, peq: 1, d: { fibra: 2, semente: 1 }, volta: 500 }, capim: { n: 'capim', hp: 1, peq: 1, d: { fibra: 2 }, volta: 240, sem: 1 }, graveto: { n: 'gravetos', hp: 1, d: { madeira: 2 }, volta: 300, pega: 1 }, pedrinha: { n: 'pedras soltas', hp: 1, d: { pedra: 2 }, volta: 300, pega: 1 },
   rocha: { n: 'rocha', hp: 8, d: { pedra: 5 }, s: .6, volta: 700, min: 1 }, ferroN: { n: 'ferro', hp: 9, d: { ferro: 3, pedra: 1 }, s: .55, volta: 900, min: 1, pic: 1 }
 };
 export const FRUTA_VOLTA = 260;

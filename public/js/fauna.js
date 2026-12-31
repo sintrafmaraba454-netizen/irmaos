@@ -26,7 +26,6 @@ export function ave(b, q, dt, js) {
       if (!susto && q.ave === 1 && R() < .35) for (let t = 0; t < 12; t++) { const a = R() * 6.28, d = 4 + R() * 14, x = clamp(b.x + Math.cos(a) * d, 8, 120), z = clamp(b.z + Math.sin(a) * d, 8, 120), h = alt(x, z); if (h > .3 && h < 2.5 && mata(x, z) < .5 && !bate(x, z, .3, 1) && !js.some(p => Math.hypot(p.x - x, p.z - z) < 7)) { voaPara(b, x, z, h + .02, 2); return fim(b); } }
       const i = arvorePerto(b.x, b.z, susto ? 26 : 34); if (i >= 0) { const [x, z, y] = pousoEm(i); voaPara(b, x, z, y, 0); } else b.w = 3; b.irado = 0;
     } else if (b.est === 2 && R() < dt * 1.5) { b.ang += (R() - .5) * 2; } else if (R() < dt * .12) b.ang += (R() - .5) * 2.4;
-    if (q.ave && R() < dt * .035 && js.some(p => Math.hypot(p.x - b.x, p.z - b.z) < 24)) X.todos({ t: 'som', k: q.ave === 2 ? 'arara' : 'passarim', x: b.x, z: b.z });
   } fim(b);
 }
 const fim = b => { b.y = Math.max(.01, b.yy - alt(b.x, b.z)); b.pos = b.est === 1 ? 0 : 1; };

@@ -1,0 +1,55 @@
+Sons do jogo Sobreviva
+
+Gravações cortadas e com volume ajustado. Fontes:
+
+1) Gravações CC0 (domínio público) do Freesound, reunidas em https://github.com/karolpiczak/ESC-50 (só os trechos marcados CC0):
+- sheep pasture.wav, de odilonmarcenaro, http://www.freesound.org/people/odilonmarcenaro/sounds/121951/
+- wooden panel footstep 3, de Yoyodaman234, http://www.freesound.org/people/Yoyodaman234/sounds/223162/
+- chainsaw.WAV, de stomachache, http://www.freesound.org/people/stomachache/sounds/47250/
+- water_splash_10shots.wav, de vibe_crc, http://www.freesound.org/people/vibe_crc/sounds/50623/
+- Song thrush (pevchiy drozd), de urupin, http://www.freesound.org/people/urupin/sounds/122616/
+- Waves in sea.wav, de Ryding, http://www.freesound.org/people/Ryding/sounds/125966/
+- winter wind 01a.aiff, de klangfabrik, http://www.freesound.org/people/klangfabrik/sounds/117504/
+- Chainsaw.wav, de esperri, http://www.freesound.org/people/esperri/sounds/118972/
+- Motorbike Idling.wav, de lmbubec, http://www.freesound.org/people/lmbubec/sounds/119455/
+- rooster cock-a-doodle-doo, de videog, http://www.freesound.org/people/videog/sounds/149189/
+- LBS_FX DOG Small Alert Bark001.wav, de LittleBigSounds, http://www.freesound.org/people/LittleBigSounds/sounds/163459/
+- Cow mooing in south of France (Limousin), de felix.blume, http://www.freesound.org/people/felix.blume/sounds/163727/
+- Water splash 3.wav, de Adam_N, http://www.freesound.org/people/Adam_N/sounds/164592/
+- Water splash 2.wav, de Adam_N, http://www.freesound.org/people/Adam_N/sounds/164593/
+- Water splash 1.wav, de Adam_N, http://www.freesound.org/people/Adam_N/sounds/164594/
+- one bark of a poodle dog, de fabiopx, http://www.freesound.org/people/fabiopx/sounds/170015/
+- Chickens in the hen house, in a farm in the south of Patagonia, de felix.blume, http://www.freesound.org/people/felix.blume/sounds/187549/
+- Pig_Grunts_Snorts_Breathing_Hackney_City_Farm.wav, de tompallant, http://www.freesound.org/people/tompallant/sounds/257858/
+- Fotsteg i p\xe5 v\xe5ta l\xf6v.wav, de Ryding, http://www.freesound.org/people/Ryding/sounds/94342/
+- Fotsteg p\xe5 grus.wav, de Ryding, http://www.freesound.org/people/Ryding/sounds/94344/
+- Knakande d\xf6rr.wav, de Ryding, http://www.freesound.org/people/Ryding/sounds/94355/
+- chainsaw_cutting01.wav, de Vocalphobic, http://www.freesound.org/people/Vocalphobic/sounds/149294/
+- Fire.wav, de Adam_N, http://www.freesound.org/people/Adam_N/sounds/164661/
+- footsteps on wood, de Mydo1, http://www.freesound.org/people/Mydo1/sounds/198962/
+- A dog barking (close recording), de felix.blume, http://www.freesound.org/people/felix.blume/sounds/199261/
+- 01-21 Footsteps, sneakers on gravel and leaves.wav, de MentalSanityOff, http://www.freesound.org/people/MentalSanityOff/sounds/218304/
+- Polish hen cackling.wav, de eksaa, http://www.freesound.org/people/eksaa/sounds/232495/
+- file0306_pond_frog_bird_3.wav, de maphill, http://www.freesound.org/people/maphill/sounds/187201/
+- Sheep_in_field.aiff, de zwier, http://www.freesound.org/people/zwier/sounds/200329/
+- Splashing Water.wav, de rafael45, http://www.freesound.org/people/rafael45/sounds/241846/
+- Walking on pavement.wav, de JohnsonBrandEditing, http://www.freesound.org/people/JohnsonBrandEditing/sounds/244310/
+
+2) Reunidas em https://github.com/AntumMT/mod-sounds :
+CC0:
+- horse_neigh_02, de foxen10
+- horse_snort_01, de madklown
+- goat_bleat_01, de Stephan (pdsounds.org)
+- monkey_01 e 02, de AntumDeluge
+- pig_squeal, de MediaCollege.com
+- bird_01 a 03, de Jc Guan (soundbible.com)
+- canary_01, de MediaCollege.com
+- frog, de kayceemixer
+- cricket, de GB01
+- leaves_01 e 02, de DSOADigital
+- tree_creak, de Department64
+CC BY (com crédito ao autor):
+- jaguar_saw (som da onça), de About Zoos, CC BY, https://www.youtube.com/watch?v=VJ0RCZXu0v4
+- parrot_01 e 03 (papagaio), de Mings, CC BY 3.0, https://freesound.org/s/160381/
+- wolf_snarl (rosnado), de newagesoup, CC BY 3.0, https://freesound.org/s/338674/
+https://creativecommons.org/licenses/by/3.0/

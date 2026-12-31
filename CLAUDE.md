@@ -16,6 +16,9 @@ Roda de graça no Cloudflare Workers. O servidor das salas é o `worker.js` (Dur
 - `public/js/fauna.js`: comportamento de pássaros, jacaré, sucuri, piranha e armadilhas.
 - `public/tex/`: fotos de chão, casca e folhas, com a licença em `LICENCA.txt`. São carregadas antes dos modelos.
 - `public/js/jogo.js`: regras, comportamento dos bichos e mensagens entre os celulares.
+- `public/js/queda.js`: árvore que racha, tomba e esmaga (casa, móveis, bichos, pessoas). Só o dono da sala decide o que quebrou; todos desenham a queda. `NAT[..].tomba` marca quem cai e `peq` quem se arranca com a mão.
+- `public/js/som.js`: motor de som. `som(k)` toca aqui, `em(k,x,z)` toca no lugar, `laco(k,volume)` é som contínuo. Gravações em `public/som/`, com a licença e os créditos em `LICENCA.txt` (três são CC BY: manter o crédito).
+- `public/js/ambiente.js`: passos por tipo de chão, vozes dos bichos, mar, vento, noite, fogo e motores.
 - `public/js/pixels.js`: ícones em pixel dos botões, corações e ferramentas.
 - `public/js/tela.js`: menus, alavanca que aparece onde toca, botões, barra de 9 itens, modo construção (mira parada no meio, arrastar move a tela, botão Colocar) e carregamento. A tela fica sempre deitada: em pé, `cena.js` (`ajusta`) gira o `body`; use `C.ponto(toque)` para converter coordenadas.
 - `public/js/three.min.js`: biblioteca three.js 0.188.0 (não editar).
