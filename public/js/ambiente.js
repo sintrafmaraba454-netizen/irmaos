@@ -1,7 +1,7 @@
 /* O que se ouve em volta: passos, vozes dos bichos, água, vento, fogo, noite e motores. Cada celular calcula o seu. */
 import { W, CHAO, LAGO, NAT, PECAS, BICHOS, CRESCE } from './config.js';
 import { enxuto, viaC, rio, M, clamp, alt, costa, mata, comodo, coluna, topoB } from './mundo.js';
-import { vista, fogos } from './cena.js'; import { motoresCarro } from './carros.js';
+import { vista, fogos } from './cena.js'; import { motoresCarro } from './carros.js'; import { luzes as luzQueima } from './fogo.js';
 import { J, eu, noite, hora } from './jogo.js';
 import { som, em, onde, ouve, laco, passo1, abafa } from './som.js';
 const DURO = { ponte: 1, bMadeira: 1, bTora: 1, laje: 1, escada: 1, pilar: 1 };
@@ -34,7 +34,7 @@ export function ambiente(dt) {
   const dm = Math.max(0, costa(x, z)), dl0 = Math.max(0, Math.hypot((x - LAGO.x) / LAGO.rx, (z - LAGO.z) / LAGO.rz) - 1) * LAGO.rx, dl = Math.min(dl0, Math.max(0, -rio(x, z)[0]));
   laco('mar', sub ? .3 : clamp(1 - dm / 26, 0, 1) ** 1.6 * .4 * fora, sub ? .6 : 1); laco('vento', (.05 + f * .06 + clamp((alt(x, z) - 2) / 6, 0, 1) * .16) * fora * (.8 + Math.sin(M.S.t * .21) * .35), .9 + Math.sin(M.S.t * .13) * .12);
   laco('grilos', n && !sub ? .2 * fora : 0); laco('brejo', n && !sub ? clamp(1 - dl / 16, 0, 1) * .22 * fora : 0);
-  if ((tF -= dt) <= 0) { tF = .3; pF = null; let md = 10; for (const q of fogos) { if (q.k === 'lampiao') continue; const d = Math.hypot(q.x - x, q.z - z); if (d < md) { md = d; pF = q; } } } { const o = pF && onde(pF.x, pF.z, 10); laco('fogo', o ? o[0] * (pF.k === 'tocha' ? .22 : .5) : 0, 1, o ? o[1] : 0); }
+  if ((tF -= dt) <= 0) { tF = .3; pF = null; let md = 10; for (const q of [...fogos, ...luzQueima()]) { if (q.k === 'lampiao') continue; const d = Math.hypot(q.x - x, q.z - z); if (d < md) { md = d; pF = q; } } } { const o = pF && onde(pF.x, pF.z, 10); laco('fogo', o ? o[0] * (pF.k === 'tocha' ? .22 : .5) : 0, 1, o ? o[1] : 0); }
   if (!sub) { if (!n && (tAve -= dt) < 0) { tAve = (f > .5 ? 2.5 : 5) + Math.random() * 7; som('passarim', (.18 + Math.random() * .3) * fora, Math.random() * 1.6 - .8); } if (n && dl < 24 && (tSapo -= dt) < 0) { tSapo = 1.5 + Math.random() * 5; som('sapo', clamp(1 - dl / 24, 0, 1) * .6 * fora, Math.random() * 1.6 - .8); } if (f > .5 && (tFolha -= dt) < 0) { tFolha = 7 + Math.random() * 14; som('ramo', .12 + Math.random() * .12, Math.random() * 1.4 - .7); } }
   if (h > 5.6 && h < 6.6) { if (!galou) { galou = 1; const g = Object.values(J.bichos).find(b => b.k === 'galinha' && b.own); if (g) em('galo', g.x, g.z, 60); } } else galou = 0;
   // motores: o seu e os dos amigos

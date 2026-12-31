@@ -52,6 +52,10 @@ Bicho domado não passa fome (`A.f` fica em 80 ou mais) e o botão de dar comida
 ## Buraco seco
 `vejaSecos()` em `mundo.js` marca em `seco` os cantos cavados abaixo do nível da água que não encostam em água de verdade; `enxuto(x, z)` e `molhado(x, z)` respondem se ali tem água. Quem testar `alt < 0` para saber se é água precisa olhar `enxuto` também. `M.S.sol[casa] = 3` é a terra mexida, marrom (`revira` em `carros.js`).
 
+## Fogo e cama
+`fogo.js`: o isqueiro manda `queima`, o dono da sala avisa `fogo` a todos e, no fim, tira o que queimou (`some`). `mede()` diz o que pode queimar e o tamanho da chama; só o mato passa fogo adiante. Bichos, moradores e o prédio do comércio não queimam. `apaga` usa o balde cheio.
+`semParede()` em `mundo.js` procura uma casa sem atravessar parede; `aoLado(cama)` é onde a pessoa levanta. Os moradores usam o mesmo para ir da porta até a cama.
+
 ## Estradas e terreno
 `public/js/estrada.js`. `M.S.vias[id] = [tipo, largura, x1, z1, x2, z2, giro]` (1 trilha, 2 terra, 3 asfalto, 4 ponte de concreto, com a altura das pontas em `v[7]` e `v[8]`; `giro` é quanto o rumo vira, 0 é reta). `medeVia`, `ponto` e `dist` tratam reta e curva; `tracado()` liga uma ponta a outra com um ou dois arcos e `pontaPerto()` acha a ponta para grudar, `M.S.sol[casa]` (1 capinada, 2 arada) e `M.S.tr[canto]` (altura nova, por cima de `relB`). `pinta()` transforma tudo na textura `tinta`, lida pelo chão em `cena.js`; `viaC[casa]` diz o tipo de via. `nivela()` alisa o terreno da estrada, `cava()` é a pá e `aplaina()` o terreno plano. A `ponte` é um bloco no nível -1. `ponteRio` é a de concreto: `miraRio()` em `tela.js` acha a outra margem e manda `ponteC`; `ponte.js` desenha pista, mureta, pilares e cabeceiras; `PONTE`, `tabu()` (altura do tabuleiro) e `batePonte()` em `mundo.js` cuidam de andar em cima e passar embaixo.
 
