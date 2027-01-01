@@ -17,6 +17,8 @@ export function ligaSom() {
     ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; c.attack.value = .004; c.release.value = .2; filtro = ac.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 20000; saida = ac.createGain(); saida.gain.value = 1.1; saida.connect(filtro); filtro.connect(c); c.connect(ac.destination); fazLacos(); } catch (e) { ac = null; }
   if (ac && ac.state !== 'running' && !document.hidden) ac.resume().catch(() => { }); if (ac) busca();
 }
+// depois que o microfone desliga, o iPhone deixa a saída de som muda: começa outra, com os mesmos sons já carregados
+export function refazSom() { if (!ac) return; const v = ac; ac = null; for (const k in vivos) delete vivos[k]; no = null; abafa.v = undefined; try { v.close().catch(() => { }); } catch (e) { } ligaSom(); if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) { } }
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => { }); else ac.resume().catch(() => { }); });
 export function abafa(sub) { if (ac && abafa.v !== sub) { abafa.v = sub; filtro.frequency.setTargetAtTime(sub ? 420 : 20000, ac.currentTime, sub ? .04 : .12); } }
 /* quem ouve: posição e para onde olha. em() toca um som no lugar dele, mais baixo de longe e do lado certo */

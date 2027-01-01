@@ -1,19 +1,20 @@
 /* Conversa por voz. Quem liga o microfone abre uma ligação direta (WebRTC) com cada pessoa da ilha.
    Quando a internet não deixa ligar direto, a voz vai em pedacinhos pelo servidor da sala. */
-import { Rede } from './rede.js';
+import { Rede } from './rede.js'; import { refazSom } from './som.js';
 export const VOZ = { on: 0, mudo: 0, falando: 0, pedindo: 0, quem: {} }; // quem[id] = { on microfone ligado, f falando agora }
 let J, avisa, fluxo = null, ac = null, proc = null, fonte = null, tq = 0, cala = 0, falou = 0;
 const SAI = {}, ENT = {}, TOCA = {}, ICE = { iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }] };
 export function ligaVoz(o) { J = o.J; avisa = o.toast; try { VOZ.mudo = localStorage.getItem('sv_semvoz') === '1' ? 1 : 0; } catch (e) { } }
 const ctx = () => { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => 0); return ac; };
 const fechaPc = p => { if (p && p.pc) try { p.pc.close(); } catch (e) { } if (p && p.el) { p.el.srcObject = null; p.el.remove(); } };
+function voltaSom() { if (ac) { ac.close().catch(() => 0); ac = null; for (const k in TOCA) delete TOCA[k]; } refazSom(); for (const k in ENT) { const a = ENT[k].el; if (a) a.play().catch(() => 0); } }
 export async function microfone() { // liga e desliga
   if (VOZ.pedindo) return; if (VOZ.on) return desliga();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return avisa('Este aparelho não deixa usar o microfone aqui', null, 'nao');
-  VOZ.pedindo = 1; try { ctx(); if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; fluxo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { VOZ.pedindo = 0; if (navigator.audioSession) navigator.audioSession.type = 'auto'; return avisa(e && e.name === 'NotFoundError' ? 'Nenhum microfone encontrado' : 'Permita o microfone nos ajustes do navegador para falar', null, 'nao'); }
+  VOZ.pedindo = 1; try { ctx(); if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; fluxo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { VOZ.pedindo = 0; voltaSom(); return avisa(e && e.name === 'NotFoundError' ? 'Nenhum microfone encontrado' : 'Permita o microfone nos ajustes do navegador para falar', null, 'nao'); }
   VOZ.pedindo = 0; VOZ.on = 1; fluxo.getAudioTracks().forEach(t => t.onended = () => VOZ.on && desliga()); escuta(); Rede.manda({ t: 'voz', k: 'on' }); liga(); clearInterval(tq); tq = setInterval(liga, 2000); avisa('Microfone ligado. Todos na ilha ouvem você', null, 'item');
 }
-export function desliga(calado) { if (!VOZ.on) return; VOZ.on = VOZ.falando = 0; clearInterval(tq); if (fluxo) fluxo.getTracks().forEach(t => { t.onended = null; t.stop(); }); fluxo = null; if (proc) { proc.onaudioprocess = null; proc.disconnect(); fonte.disconnect(); proc = fonte = null; } for (const id in SAI) { fechaPc(SAI[id]); delete SAI[id]; } if (navigator.audioSession) navigator.audioSession.type = 'auto'; Rede.manda({ t: 'voz', k: 'off' }); if (!calado) avisa('Microfone desligado'); }
+export function desliga(calado) { if (!VOZ.on) return; VOZ.on = VOZ.falando = 0; clearInterval(tq); if (fluxo) fluxo.getTracks().forEach(t => { t.onended = null; t.stop(); }); fluxo = null; if (proc) { proc.onaudioprocess = null; proc.disconnect(); fonte.disconnect(); proc = fonte = null; } voltaSom(); for (const id in SAI) { fechaPc(SAI[id]); delete SAI[id]; } Rede.manda({ t: 'voz', k: 'off' }); if (!calado) avisa('Microfone desligado'); }
 function liga() { // chama quem ainda não está ligado; depois de 7 segundos sem ligação direta, usa o servidor
   if (!VOZ.on) return; for (const id in SAI) if (!J.outros[id]) { fechaPc(SAI[id]); delete SAI[id]; } for (const id in J.outros) { const s = SAI[id]; if (!s) chama(id); else if (!s.ok && !s.rel && Date.now() - s.t > 7000) s.rel = 1; }
 }
