@@ -24,6 +24,7 @@ const DES = {
   corre: ['.XX...XX....', 'XWWX.XWWX...', '.XWWX.XWWX..', '..XWWX.XWWX.', '...XWWX.XWWX', '..XWWX.XWWX.', '.XWWX.XWWX..', 'XWWX.XWWX...', '.XX...XX....'],
   pausa: ['XXXX..XXXX', 'XWWX..XWWX', 'XWWX..XWWX', 'XWWX..XWWX', 'XWWX..XWWX', 'XWWX..XWWX', 'XWWX..XWWX', 'XXXX..XXXX'],
   fala: ['.XXXXXXXXXX.', 'XWWWWWWWWWWX', 'XWXXWXXWXXWX', 'XWXXWXXWXXWX', 'XWWWWWWWWWWX', '.XXXWWXXXXX.', '...XWX......', '...XX.......'],
+  mic: ['....XXX....', '...XWWWX...', '...XWWWX...', '...XWWWX...', '.X.XWWWX.X.', '.X.XWWWX.X.', '.X..XXX..X.', '..X.....X..', '...XXXXX...', '.....X.....', '...XXXXX...'],
   obra: ['..XXXXXXX...', '.XSSSSSSSX..', 'XSSWSSSSssX.', 'XssssssssX..', '.XXXXMMXX...', '....XMMX....', '....XMMX....', '....XMMX....', '....XMMX....', '....XmmX....', '.....XX.....'],
   ar: ['..XXXX..', '.XKKKbX.', 'XKWWKKbX', 'XKWKKKbX', 'XKKKKKbX', 'XbKKKbbX', '.XbbbbX.', '..XXXX..'],
   mais: ['XXX.XXX.XXX', 'XWX.XWX.XWX', 'XXX.XXX.XXX']

@@ -1,7 +1,7 @@
 /* Coisas de casa: energia, luz, televisão, som, balde, isqueiro e os botões de cada móvel novo. */
 import * as THREE from './three.min.js';
 import { W, CHAO, ITENS, PECAS } from './config.js';
-import { M, clamp, alt, doce, enxuto, dim, objEm } from './mundo.js';
+import { M, clamp, alt, doce, enxuto, dim, objEm, aoLado } from './mundo.js';
 import { cena, solta } from './cena.js';
 import { K } from './carros.js';
 import { TELA } from './modloja.js';
@@ -40,10 +40,11 @@ export function botaoDe(k, o) {
     case 'sinuca': return [rotuloMesa(k) || 'Jogar sinuca', () => jogo('sinuca', k)]; case 'mesaJogo': return [rotuloMesa(k) || 'Jogar', () => jogo('mesa', k)]; case 'bateria': return ['Tocar bateria', () => instrumento('bateria', k)]; case 'teclado': return ['Tocar teclado', () => semLuz(k) || instrumento('teclado', k)]; case 'violaoP': return ['Tocar violão', () => instrumento('violao', k)]; case 'guitarraP': return ['Tocar guitarra', () => instrumento('guitarra', k)];
     case 'mesaSom': return ['Gravar batida', () => semLuz(k) || estudio(+k)]; case 'microfone': return ['Cantar', () => K.fala('♪ Lá lá lá ♪')]; case 'poco': case 'filtro': if (mao() === 'balde') return ['Encher balde', () => K.pede({ a: 'balde', m: 'enche' })];
     case 'caixaE': case 'cofre': return ['Usar o banco', painelBanco]; case 'maca': return ['Deitar e curar', cura]; case 'mesaVenda': return ['Comprar veículo', () => abreLoja(6)]; case 'fogaoG': return ['Cozinhar', () => K.ui.cozinha(1)]; case 'geladeira': case 'cristaleira': case 'comoda': return ['Abrir ' + PECAS[o.k].n.toLowerCase(), () => K.ui.bau(k)]; case 'penteadeira': case 'espelho': return ['Trocar visual', () => K.ui.visual()];
-    case 'chuveiro': return ['Tomar banho', banho]; case 'vitrine': return ['Pegar pão', () => K.pede({ a: 'pao' })]; case 'berco': return o.bb && M.S.mor[o.bb] ? ['Ver ' + M.S.mor[o.bb].n, () => K.ui.bebe(o.bb)] : null; case 'relogioP': return ['Ver as horas', () => { const h = (M.S.t / 25 + 8) % 24; K.toast('São ' + Math.floor(h) + 'h' + String(Math.floor(h % 1 * 60)).padStart(2, '0')); }];
-    case 'poltrona': case 'rede': return ['Sentar', () => { const e = K.eu, r = -(o.r || 0) * Math.PI / 2, [w, h] = dim(o); e.st = 5; e.x = k % W + w / 2; e.z = (k / W | 0) + h / 2; e.ang = r; }]; case 'piaC': case 'piaB': case 'tanque': case 'fonte': return ['Beber água', () => K.pede({ a: 'fonte' })];
+    case 'chuveiro': case 'boxV': return ['Tomar banho', banho]; case 'banheira': return ['Entrar na banheira', () => { sentaEm(k, o, .3); banho(); }]; case 'privada': return ['Usar o banheiro', () => { const e = K.eu; sentaEm(k, o); const u = e.usaWC = Date.now(); setTimeout(() => { if (e.usaWC !== u || e.st !== 5) return; som('agua'); e.st = 0; const p = aoLado(k); if (p) { e.x = p[0]; e.z = p[1]; } e.ang = -(o.r || 0) * Math.PI / 2; K.toast(de2(['Ufa, que alívio!', 'Pronto! Não esqueça de lavar as mãos', 'Descarga dada'])); }, 4200); }]; case 'armarioB': return ['Abrir armário', () => K.ui.bau(k)]; case 'vitrine': return ['Pegar pão', () => K.pede({ a: 'pao' })]; case 'berco': return o.bb && M.S.mor[o.bb] ? ['Ver ' + M.S.mor[o.bb].n, () => K.ui.bebe(o.bb)] : null; case 'relogioP': return ['Ver as horas', () => { const h = (M.S.t / 25 + 8) % 24; K.toast('São ' + Math.floor(h) + 'h' + String(Math.floor(h % 1 * 60)).padStart(2, '0')); }];
+    case 'poltrona': case 'rede': case 'espreguica': return [o.k === 'espreguica' ? 'Tomar sol' : 'Sentar', () => sentaEm(k, o)]; case 'piaC': case 'piaB': case 'tanque': case 'fonte': return ['Beber água', () => K.pede({ a: 'fonte' })];
   } return null;
 }
+const de2 = l => l[Math.random() * l.length | 0]; function sentaEm(k, o) { const e = K.eu, [w, h] = dim(o); e.st = 5; e.x = k % W + w / 2; e.z = (k / W | 0) + h / 2; e.ang = -(o.r || 0) * Math.PI / 2; }
 let tBa = 0; function banho() { const e = K.eu; som('agua'); for (let i = 0; i < 3; i++) setTimeout(() => solta(e.x, (e.py ?? 1) + 1.9, e.z, ['#bfe6f2', '#e8f7fb'], 12, .3, .6), i * 350); if (Date.now() < tBa) return; tBa = Date.now() + 90000; e.vida = Math.min(100, e.vida + 12); K.toast('Banho tomado. Que alívio!', null, 'missao'); }
 const mao = () => K.eu.barra && K.inv()[K.eu.barra[K.eu.sel]] > 0 ? K.eu.barra[K.eu.sel] : null;
 /* ---- botão do item que está na mão ---- */

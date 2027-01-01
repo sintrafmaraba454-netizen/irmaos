@@ -1,9 +1,9 @@
 /* Palco: o que se vê durante os jogos e a música. Pessoas sentadas com cartas ou pedras na mão, peças em cima da mesa,
    sinuca em três dimensões, músicos tocando e as câmeras. As regras ficam em jogos.js. Nada daqui é salvo. */
 import * as THREE from './three.min.js';
-import { W, CHAO, PELES, ROUPAS } from './config.js';
+import { W, CHAO } from './config.js';
 import { M, alt, dim, clamp, raioB, alturaPe, bate } from './mundo.js';
-import { Mod, loft, cx, cil, KD, tempo } from './modelos.js';
+import { Mod, loft, cx, cil, KD, tempo, partes } from './modelos.js';
 import { cena, vista, tv, sujo } from './cena.js';
 import { K } from './carros.js';
 export const MESAS = {}; // o que cada mesa está jogando: { g jogo, e estado, t hora da última notícia, mira, tac tacada }
@@ -90,9 +90,8 @@ function mesaSinuca(r, z, o, dt, eu) {
 
 /* ---- braços e pernas com juntas, só para quem está jogando ou tocando ---- */
 function membros(g, o) {
-  const pele = PELES[o.p], cam = ROUPAS[o.c], ber = ROUPAS[o.k], p = g.m.userData.p, faz = f => { const m = new Mod(); f(m); const r = m.fim(), q = new THREE.Mesh(r.geo, r.mats); q.castShadow = deita(); g.m.add(q); return q; }, a = {};
-  for (const [k, l, b] of [['bE', -1, p.bE], ['bD', 1, p.bD]]) { const s = faz(m => { m.add(loft([[0, .045, 0, .02, .02], [0, .012, 0, .066, .068], [0, -.12, 0, .06, .062], [0, -.2, 0, .064, .064]], 10), 'reb', cam); m.add(loft([[0, -.17, 0, .043, .045], [0, -.25, 0, .042, .043], [0, -.285, 0, .03, .03], [0, -.298, 0, .01, .01]], 10), 'sol', pele); }), i = faz(m => m.add(loft([[0, .034, 0, .01, .01], [0, .02, 0, .034, .034], [0, -.03, 0, .043, .044], [0, -.1, .003, .042, .042], [0, -.2, .003, .03, .031], [0, -.25, .002, .025, .026]], 10), 'sol', pele)); const mo = b.children.find(q => q.isMesh); if (mo) { const h = mo.clone(); h.position.set(0, -.24, 0); i.add(h); } a[k] = [s, i]; }
-  for (const k of ['pE', 'pD']) a[k] = [faz(m => { m.add(loft([[0, .06, 0, .06, .07], [0, .02, 0, .1, .11], [0, -.12, 0, .102, .112], [0, -.33, 0, .09, .095]], 11), 'reb', ber); m.add(loft([[0, -.29, 0, .062, .066], [0, -.37, .004, .058, .062], [0, -.42, .004, .04, .04], [0, -.435, .004, .01, .01]], 10), 'sol', pele); }), faz(m => { m.add(loft([[0, .035, 0, .03, .03], [0, 0, 0, .055, .06], [0, -.14, -.01, .059, .066], [0, -.32, 0, .04, .042], [0, -.38, 0, .038, .04]], 10), 'sol', pele); m.add(loft([[0, -.37, -.07, .045, .035], [0, -.375, .02, .055, .042], [0, -.39, .14, .05, .025], [0, -.39, .17, .01, .01]], 9), 'sol', '#3b2820'); })];
+  const p = g.m.userData.p, faz = f => { const m = new Mod(); f(m); const r = m.fim(), q = new THREE.Mesh(r.geo, r.mats); q.castShadow = deita(); g.m.add(q); return q; }, a = {};
+  const Q = partes(o); for (const k of ['bE', 'bD', 'pE', 'pD']) a[k] = [faz(Q[k[0] + 0]), faz(Q[k[0] + 1])]; for (const k of ['bE', 'bD']) { const h = p['h' + k].clone(); h.position.set(0, -.235, 0); a[k][1].add(h); }
   return a;
 }
 function osso(m, A, B, fr) { Y.subVectors(A, B).normalize(); Z.copy(fr).addScaledVector(Y, -fr.dot(Y)); if (Z.lengthSq() < 1e-5) Z.set(0, 0, 1).addScaledVector(Y, -Y.z); Z.normalize(); X.crossVectors(Y, Z); m.quaternion.setFromRotationMatrix(mB.makeBasis(X, Y, Z)); m.position.copy(A); }
@@ -104,7 +103,7 @@ const TE = new THREE.Vector3(), TD = new THREE.Vector3(), cot = { E: new THREE.V
 export { poe as posa3 };
 function poe(g, dt, o) {
   const p = g.m.userData.p; if (!g.pal) { g.pal = 1; g.cy0 = p.cabeca.position.y; g.art = membros(g, g.jo); for (const k of ['bE', 'bD', 'pE', 'pD']) p[k].visible = false; } g.m.rotation.set(0, o.h, 0); g.m.position.set(o.x, o.y, o.z); const i = o.inc || 0, si = Math.sin(i), ci = Math.cos(i), f = Math.min(1, dt * 15); p.tronco.rotation.set(i, o.gt || 0, 0); p.cabeca.position.set(0, .82 + (g.cy0 - .82) * ci, (g.cy0 - .82) * si); const c = g.cb || (g.cb = [0, 0]); c[0] += ((o.cab ? o.cab[0] : 0) - c[0]) * Math.min(1, dt * 5); c[1] += ((o.cab ? o.cab[1] : 0) - c[1]) * Math.min(1, dt * 5); p.cabeca.rotation.set(c[0], c[1], 0, 'YXZ');
-  if (!g.sua) g.sua = { E: new THREE.Vector3(...o.mE), D: new THREE.Vector3(...o.mD) }; g.sua.E.lerp(v4.set(...o.mE), f); g.sua.D.lerp(v4.set(...o.mD), f); for (const [k, l] of [['E', -1], ['D', 1]]) { v1.set(l * .225, .82 + .53 * ci, .53 * si); dobra(g.art['b' + k], v1, g.sua[k], o['c' + k] ? v3.set(...o['c' + k]) : cot[k], .27, .29, o['p' + k] ? v2.set(...o['p' + k]) : null); v1.set(l * .1, .81, 0); dobra(g.art['p' + k], v1, v4.set(...o['f' + k]), o['j' + k] ? v3.set(...o['j' + k]) : joe, .38, .385); }
+  if (!g.sua) g.sua = { E: new THREE.Vector3(...o.mE), D: new THREE.Vector3(...o.mD) }; g.sua.E.lerp(v4.set(...o.mE), f); g.sua.D.lerp(v4.set(...o.mD), f); for (const [k, l] of [['E', -1], ['D', 1]]) { v1.set(l * (g.jo && g.jo.g === 1 ? .196 : .218), .82 + .525 * ci, .525 * si); dobra(g.art['b' + k], v1, g.sua[k], o['c' + k] ? v3.set(...o['c' + k]) : cot[k], .27, .29, o['p' + k] ? v2.set(...o['p' + k]) : null); v1.set(l * .086, .82, 0); dobra(g.art['p' + k], v1, v4.set(...o['f' + k]), o['j' + k] ? v3.set(...o['j' + k]) : joe, .38, .385); }
 }
 const PE = [[-.12, .06, .03], [.12, .06, .02]];
 // segura um objeto; k muda quando o objeto muda

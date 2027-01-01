@@ -81,13 +81,13 @@ Em `jogo.js`: `onca()` (sozinha ou mãe, `b.fm` = filhotes, `b.toca`), `filhote(
 `modcarros.js` tem os modelos e as medidas (`VEI`); `carros.js` tem direção, marchas, molas, reboque, carga, escavadeira, câmera e painel. `M.S.car[id] = {k, x, z, r, c cor, by motorista, ps carona, f luzes, cg carga, an bichos, rb reboque preso em, tc terra, ba báscula, ar braço}`. Quem dirige calcula o próprio carro e manda `{t:'ca'}` dez vezes por segundo; o resto passa por `pede()` e `ageCarro`. `carros.js` não importa `jogo.js`: recebe o que precisa pelo objeto `K`. `CARB.f` em `mundo.js` é a colisão. A escavadeira usa `monte()` de `estrada.js`. Os motores são sons calculados (`fazLacos` em `som.js`). Nada de marcas reais nos modelos. `bascula()` e `escavar()` fazem tudo com um toque, e `acaoVeiculo()` é o que o ✕ do controle faz em cada veículo. Segurar o freio parado engata a ré; a seta liga sozinha com o volante; `senta()` tira o chapéu e abaixa a pessoa para caber embaixo do teto (`teto()`).
 
 ## Motos
-`motoT` e `motoR` em `VEI` têm `moto: 1`, com nomes e desenho do jogo. `gui`, `inc` e `gr` são o eixo do garfo, a inclinação dele e o ponto da mão no guidão. O modelo é em partes: `v_motoX` (corpo), `...G` (guidão, garfo e farol, que giram), `...R` (roda) e `...P` (descanso, só parada). Ela deita na curva por `v.o`, calculado da velocidade e de `v.yr`. `sentaMoto()` usa a pose com juntas de `palco.js` (`posa3`) e põe o capacete.
+`motoT` e `motoR` em `VEI` têm `moto: 1`, com nomes e desenho do jogo. `gui`, `inc` e `gr` são o eixo do garfo, a inclinação dele e o ponto da mão no guidão. O modelo é em partes: `v_motoX` (corpo), `...G` (guidão, garfo e farol, que giram), `...R` (roda) e `...P` (descanso, só parada). Ela deita pouco na curva (`v.o`) e vira mais pelo guidão; as molas movem o corpo (`v.gy`) e as rodas ficam no chão. `sentaMoto()` usa a pose com juntas de `palco.js` (`posa3`) e põe o capacete.
 
 ## Vila 1° de Março
 `vila.js`. Toda ilha tem a vila em `VILA` (`config.js`), ao sul da cidade. `fazVila()` roda uma vez, no aparelho que abriu o mundo, e grava peças comuns (`OBRAS`), moradores (`GENTE`, com `vi: 1`) e veículos. As ruas são os últimos trechos de `VIASM` (de `NVILA` em diante). `S.vila.t` é 1 quando o terreno estava livre e já nasce plano (`MALHA.vila`); em ilha antiga com obra no lugar é 0: cada construção que couber entra e o resto fica de fora. Não acrescente nada a `VIASM` depois dos trechos da vila sem rever isso.
 - `vila.js` liga-se a `moradores.js` pelo objeto `EX` (aparência, o que fazer, o que vem antes, painel), porque `moradores.js` não pode importar `vila.js`. Em atividades, use `a.tp` para contar tempo: `a.t` é o nome da atividade.
 - Trabalho: `A.em` (posto, padaria, oficina, roca, amb). Acidente: `machuca()` põe `fe: 1`; `VIT` é quem espera e `FAZ.socorro` é a ambulância, para morador ou jogador (`VIT.pid`). Bit 32 de `car.f` é a sirene. Criança nunca é atropelada.
-- Família: `o.g` é 0 homem e 1 mulher. `oba()` é o botão "Fazer oba oba": só de noite, com um homem e uma mulher adultos (`o.b` 0) deitados lado a lado; a outra pessoa precisa aceitar. Nada é mostrado: a tela fecha com um coração e amanhece. `nasce()` põe o bebê no berço. Idades em `DIAS` (1, 4 e 8 dias do jogo). Só adulto namora, casa ou tem filho, e nunca com parente. `S.fam[pessoa]` guarda o par do jogador.
+- Família: `o.g` é 0 homem e 1 mulher. `oba(k)` são os dois botões de quem está deitado, a qualquer hora: `k` 0 "Oba-oba" (só corações, não gera filho) e 1 "Fazer filhos" (fica no botão de ataque). Só com um homem e uma mulher adultos (`o.b` 0) deitados lado a lado, e a outra pessoa precisa aceitar. Nada é mostrado: `cobre()` avisa `fx edre` e o edredom fechado (`edredomC`, `EDR[cama]` em `mundo.js`) cobre os dois por 9 segundos, com a câmera de cima. Os filhos pedidos ficam em `S.vila.ob` e `nasce()` põe o bebê no berço ao amanhecer. Idades em `DIAS` (1, 4 e 8 dias do jogo). Só adulto namora, casa ou tem filho, e nunca com parente. `S.fam[pessoa]` guarda o par do jogador, que pode ser um morador ou outro jogador (`namJ`, `namS`); `nm: 1` é namoro e sem ele é casamento. Com morador basta uma flor.
 - `moveis.js` tem os móveis e utensílios; `guarda: 1` em `PECAS` faz o móvel funcionar como baú. `leito(cama, lado)` diz onde o corpo deita (a `camaC` tem dois lados).
 
 ## Carro dos outros
@@ -101,6 +101,15 @@ Os blocos de `FINO` (`mundo.js`) ocupam uma casa inteira no mapa, mas são desen
 
 ## Bichos em casa, ninhos e tiros
 `dono()` em `jogo.js`: `b.dn` 1 entrando, 2 dentro, 3 saindo; `vaga()` é o lugar de cada um. `M.S.nin[árvore]` é o ninho em obra (1 a 5, 5 com ovos; `ave()` em `fauna.js`). `acerta` limita o dano: 3 golpes, ou 2 a 3 tiros da `espingarda`. No criativo cada bicho é um item `bi_nome` e `eu.voa` é o voo.
+
+## Pessoas
+`gente.js`: cabeça esculpida (`rosto`, `casca`), tronco, roupas e calçados. `partes(o)` faz as partes de cima e de baixo de braços e pernas, usadas também por `membros` em `palco.js`. Em `userData.p`, `pE`, `pD`, `bE`, `bD` giram no quadril e no ombro, e `jpE`, `jpD`, `jbE`, `jbD` dobram o joelho (positivo) e o cotovelo (negativo). `o.u` roupa de cima, `o.v` de baixo, `o.s` calçado (`CIMA`, `BAIXO`, `PES`). Personagem antigo sem `v` usa bermuda ou, se mulher, saia. O passo está em `posa` (`cena.js`).
+
+## Conversa e voz
+`fala()` aceita número (frase pronta) ou texto (até 160 letras); `UI.papo` mostra no canto. `voz.js`: quem liga o microfone abre uma ligação WebRTC de mão única com cada pessoa (`of`, `an`, `ic` dentro da mensagem `voz`). Sem conexão em 7 segundos, a voz vai pelo servidor em pedaços (`a`, 16 kHz, mu-law), só enquanto a pessoa fala.
+
+## Piscina e banheiro
+Peça com `pisc` é um buraco com água: `naPisc(x, z)` dá 1 na borda e 2 dentro, `AGP` é o nível da água e `FUP` o fundo. Ao colocar, o terreno de dentro é cavado e os cantos ficam em `o.q`, para voltar quando tirar. `FAZ.banheiro` é o morador usando o vaso; `banheiroVila()` põe um banheiro também nas ilhas que já tinham a vila (`S.vila.b`).
 
 ## Testar no computador
 `npm install`, depois `npm run dev`, e abra `http://localhost:8787/?pc=1` (WASD anda, espaço pula, F ataca, E usa, 1 a 9 escolhe o item, B constrói, I abre a mochila).
