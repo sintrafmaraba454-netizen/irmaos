@@ -2,7 +2,7 @@
    As estradas viram M.S.vias['m' + número], então dá para tirar e emendar como qualquer outra. O terreno delas já nasce alisado (assenta).
    Em ilha antiga, o trecho que passaria em cima de alguma construção fica de fora: M.S.cid = { v, x: [números de fora] }.
    VIASM foi calculado uma vez, com o relevo; se mudar o relevo, refaça as alturas das pontes. */
-import { W, W1, CHAO, CIDADE } from './config.js';
+import { W, W1, CHAO, CIDADE, VILA } from './config.js';
 import { M, MALHA, G1, nat, rel, alt, clamp, dim, naCidade } from './mundo.js';
 import { nivela, terraPonte, cada, dist, medeVia, ponto } from './estrada.js';
 export const VIASM = [
@@ -32,19 +32,21 @@ export const VIASM = [
   [3, 6, 370, 271, 370, 275.68, 0], [3, 6, 370, 275.68, 374.32, 280, 1.5708], [3, 6, 374.32, 280, 410, 280, 0], [3, 6, 370, 160, 420, 160, 0], [3, 6, 370, 240, 420, 240, 0],
   [3, 6, 470, 280, 470, 129, 0], [3, 6, 470, 129, 461, 120, 1.5708], [3, 6, 461, 120, 430, 120, 0], [3, 6, 470, 271, 470, 275.68, 0], [3, 6, 470, 275.68, 465.68, 280, -1.5708],
   [3, 6, 465.68, 280, 430, 280, 0], [3, 6, 470, 160, 420, 160, 0], [3, 6, 470, 240, 420, 240, 0], [3, 6, 470, 200, 480.49, 210.49, 0], [3, 6, 480.49, 210.49, 484, 218.97, -0.7854],
-  [3, 6, 484, 218.97, 484, 257.88, 0], [3, 6, 484, 257.88, 481.47, 265.25, -0.661], [3, 6, 481.47, 265.25, 470, 280, 0]
+  [3, 6, 484, 218.97, 484, 257.88, 0], [3, 6, 484, 257.88, 481.47, 265.25, -0.661], [3, 6, 481.47, 265.25, 470, 280, 0],
+  [3, 8, 420, 310, 356, 310, 0], [3, 5, 413.5, 308, 413.5, 292, 0]
 ];
+export const NVILA = VIASM.length - 2; // a partir daqui são as ruas da vila
 export const ROTATORIAS = [[264, 200, 11], [150, 392, 11], [420, 200, 14], [420, 120, 10], [420, 280, 10]];
 const perto = (x, z, m) => VIASM.some((v, n) => { if (MALHA.fora.includes(n)) return false; const g = v[1] / 2 + m + 60; return Math.abs(v[2] - x) < g + 30 && Math.abs(v[3] - z) < g + 30 && dist(x, z, v)[0] < v[1] / 2 + m; });
 MALHA.perto = perto;
-MALHA.assenta = (r, nt) => { // alisa o terreno das estradas, faz as cabeceiras das pontes e tira o mato do caminho
+MALHA.assenta = (r, nt) => { if (MALHA.vila) { const q = VILA; for (let z = q.z0 - 9; z <= q.z1 + 9; z++) for (let x = q.x0 - 9; x <= q.x1 + 9; x++) { const d = Math.hypot(Math.max(q.x0 - x, 0, x - q.x1), Math.max(q.z0 - z, 0, z - q.z1)), j = z * G1 + x; if (d < 9 && r[j] > .1) { const f = 1 - d / 9, s = f * f * (3 - 2 * f); r[j] += (CHAO - r[j]) * s; } if (d < 1.5) nt[z * W + x] = null; } } // alisa o terreno das estradas, faz as cabeceiras das pontes e tira o mato do caminho
   const V = VIASM.filter((v, n) => !MALHA.fora.includes(n)), sim = () => true; for (const v of V) if (v[0] !== 4) { const h = nivela(v, sim); for (const j in h) r[j] = h[j]; } for (const v of V) if (v[0] === 4) { const h = terraPonte(v, 1); for (const j in h) r[j] = h[j]; }
   for (const v of V) cada(v, v[1] / 2 + 1.6, (x, z, i) => { if (nt[i] && dist(x + .5, z + .5, v)[0] < v[1] / 2 + 1.5) nt[i] = null; }); for (const [cx, cz, R] of ROTATORIAS) if (V.some(v => v[6] && dist(cx + R, cz, v)[0] < 3)) for (let z = cz - R; z <= cz + R; z++) for (let x = cx - R; x <= cx + R; x++) if (Math.hypot(x + .5 - cx, z + .5 - cz) < R) nt[z * W + x] = null; for (const [x, z, k] of ARVORES) nt[z * W + x] = { k };
 };
 /* quais trechos passariam em cima do que já foi feito nesta ilha */
-export function foraDe(S) {
+export function foraDe(S, so) {
   const c = new Set(), v = i => c.add(+i); for (const T of ['piso', 'pl', 'blo', 'sol']) for (const i in S[T]) v(i); for (const i in S.obj) { const [w, h] = dim(S.obj[i]); for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) v(+i + b * W + a); } for (const e in S.par) v(e >> 1); for (const j in S.tr) v((j / G1 | 0) * W + Math.min(W - 1, j % G1)); if (S.loj && S.loj[0]) { const l = S.loj[0]; for (let b = -2; b < 16; b++) for (let a = -2; a < 16; a++) v((l[1] + b) * W + l[0] + a); } for (const k in S.car) v((S.car[k].z | 0) * W + (S.car[k].x | 0));
-  const L = [...c], out = []; if (L.length) VIASM.forEach((q, n) => { const m = q[1] / 2 + 5, g = 90; if (L.some(i => { const x = i % W + .5, z = (i / W | 0) + .5; return Math.abs(x - q[2]) < g && Math.abs(z - q[3]) < g && dist(x, z, q)[0] < m; })) out.push(n); }); return out;
+  const L = [...c], out = []; if (so) return L; if (L.length) VIASM.forEach((q, n) => { const m = q[1] / 2 + 5, g = 90; if (L.some(i => { const x = i % W + .5, z = (i / W | 0) + .5; return Math.abs(x - q[2]) < g && Math.abs(z - q[3]) < g && dist(x, z, q)[0] < m; })) out.push(n); }); return out;
 }
 /* ---- quadras e lotes. r: para onde a frente olha (0 sul, 1 oeste, 2 norte, 3 leste) ---- */
 const espX = x => 2 * 420 - x, espZ = z => 2 * 200 - z; export const LOTES = [];
@@ -56,7 +58,9 @@ export const loteLivre = l => { const S = M.S; for (let b = 0; b < l.h; b++) for
 const QUADRAS = [[373, 123, 416, 157], [373, 163, 416, 196], [424, 123, 467, 157], [424, 163, 467, 196], [373, 204, 416, 237], [373, 243, 416, 277], [424, 204, 467, 237], [424, 243, 467, 277]], noAsfalto = (x, z, m = 0) => ROTATORIAS.some(r => Math.hypot(r[0] - x, r[1] - z) < r[2] + 3.4) || VIASM.some(v => v[2] > 350 && v[0] === 3 && Math.abs(v[2] - x) < 90 && Math.abs(v[3] - z) < 90 && dist(x, z, v)[0] < v[1] / 2 + m);
 // calçadas: faixas [x0, z0, x1, z1] em volta das quadras, cortadas onde a rotatória entra
 export const CALCADAS = [], POSTES = []; { const LG = 1.7; for (const [x0, z0, x1, z1] of QUADRAS) for (const [ax, az, bx, bz, nx, nz] of [[x0, z0, x1, z0, 0, 1], [x0, z1, x1, z1, 0, -1], [x0, z0, x0, z1, 1, 0], [x1, z0, x1, z1, -1, 0]]) { const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L; let ini = null; for (let s = 0; s <= L; s++) { const X = ax + dx * s, Z = az + dz * s, ok = s < L && !noAsfalto(X + nx * .1, Z + nz * .1, .1) && !noAsfalto(X + dx + nx * .1, Z + dz + nz * .1, .1); if (ok && ini == null) ini = s; if (!ok && ini != null) { const p = [ax + dx * ini, az + dz * ini], q = [X + nx * LG, Z + nz * LG]; CALCADAS.push([Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])]); ini = null; } if (s % 17 === 8 && ok) POSTES.push([X + nx * .5, Z + nz * .5, Math.atan2(-nx, -nz)]); } } }
+for (const [x0, x1] of [[357, 410.6]]) CALCADAS.push([x0, 304.3, x1, 306]); CALCADAS.push([357, 314, 416.5, 315.7]); for (const [x, s] of [[366, 1], [384, 0], [399, 1], [412, 0]]) POSTES.push([x, s ? 305.5 : 314.5, s ? 0 : Math.PI]);
 const ARVORES = [[420, 200, 'samauma'], [416, 120, 'coqueiro'], [422, 117, 'coqueiro'], [421, 123, 'coqueiro'], [416, 280, 'coqueiro'], [422, 277, 'coqueiro'], [421, 283, 'coqueiro'], [264, 200, 'arvore2'], [150, 392, 'castanheira'], ...[[405, 128], [410, 133], [404, 184], [409, 187]].flatMap(([x, z]) => [[x, z], [espX(x), z], [x, espZ(z)], [espX(x), espZ(z)]]).map(([x, z], n) => [x, z, n % 3 ? 'arvore2' : 'coqueiro'])];
 export const POSICAO = { x: 412, z: 208 }; // onde quem vai para a cidade aparece
 /* nome do lugar, para avisar quem chega */
-export function bairro(x, z) { if (naCidade(x, z, 6) > .4) { if (Math.hypot(x - 420, z - 200) < 34) return 'Centro'; return (z < 200 ? ['Bairro Ipê', 'Bairro Castanheira'] : ['Bairro Açaizal', 'Bairro Buriti'])[x < 420 ? 0 : 1]; } return ''; }
+export const naVila = (x, z, m = 0) => x > VILA.x0 - m && x < VILA.x1 + m && z > VILA.z0 - m && z < VILA.z1 + m;
+export function bairro(x, z) { if (naVila(x, z)) return VILA.n; if (naCidade(x, z, 6) > .4) { if (Math.hypot(x - 420, z - 200) < 34) return 'Centro'; return (z < 200 ? ['Bairro Ipê', 'Bairro Castanheira'] : ['Bairro Açaizal', 'Bairro Buriti'])[x < 420 ? 0 : 1]; } return ''; }

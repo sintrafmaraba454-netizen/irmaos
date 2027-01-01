@@ -83,6 +83,13 @@ Em `jogo.js`: `onca()` (sozinha ou mãe, `b.fm` = filhotes, `b.toca`), `filhote(
 ## Motos
 `motoT` e `motoR` em `VEI` têm `moto: 1`, com nomes e desenho do jogo. `gui`, `inc` e `gr` são o eixo do garfo, a inclinação dele e o ponto da mão no guidão. O modelo é em partes: `v_motoX` (corpo), `...G` (guidão, garfo e farol, que giram), `...R` (roda) e `...P` (descanso, só parada). Ela deita na curva por `v.o`, calculado da velocidade e de `v.yr`. `sentaMoto()` usa a pose com juntas de `palco.js` (`posa3`) e põe o capacete.
 
+## Vila 1° de Março
+`vila.js`. Toda ilha tem a vila em `VILA` (`config.js`), ao sul da cidade. `fazVila()` roda uma vez, no aparelho que abriu o mundo, e grava peças comuns (`OBRAS`), moradores (`GENTE`, com `vi: 1`) e veículos. As ruas são os últimos trechos de `VIASM` (de `NVILA` em diante). `S.vila.t` é 1 quando o terreno estava livre e já nasce plano (`MALHA.vila`); em ilha antiga com obra no lugar é 0: cada construção que couber entra e o resto fica de fora. Não acrescente nada a `VIASM` depois dos trechos da vila sem rever isso.
+- `vila.js` liga-se a `moradores.js` pelo objeto `EX` (aparência, o que fazer, o que vem antes, painel), porque `moradores.js` não pode importar `vila.js`. Em atividades, use `a.tp` para contar tempo: `a.t` é o nome da atividade.
+- Trabalho: `A.em` (posto, padaria, oficina, roca, amb). Acidente: `machuca()` põe `fe: 1`; `VIT` é quem espera e `FAZ.socorro` é a ambulância, para morador ou jogador (`VIT.pid`). Bit 32 de `car.f` é a sirene. Criança nunca é atropelada.
+- Família: `o.g` é 0 homem e 1 mulher. `oba()` é o botão "Fazer oba oba": só de noite, com um homem e uma mulher adultos (`o.b` 0) deitados lado a lado; a outra pessoa precisa aceitar. Nada é mostrado: a tela fecha com um coração e amanhece. `nasce()` põe o bebê no berço. Idades em `DIAS` (1, 4 e 8 dias do jogo). Só adulto namora, casa ou tem filho, e nunca com parente. `S.fam[pessoa]` guarda o par do jogador.
+- `moveis.js` tem os móveis e utensílios; `guarda: 1` em `PECAS` faz o móvel funcionar como baú. `leito(cama, lado)` diz onde o corpo deita (a `camaC` tem dois lados).
+
 ## Carro dos outros
 Entre uma mensagem `ca` e outra, `segue()` continua o movimento com a velocidade `v` e o giro `y`; `ex`, `ez` e `er` são a diferença para o lugar certo, que some aos poucos. `s` é a hora em que a mensagem saiu, para o atraso que varia na internet não virar tranco. Quem vai de carona usa o mesmo caminho dentro de `dirige()`.
 

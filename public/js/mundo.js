@@ -48,7 +48,7 @@ export const plano = (x, z) => { const i = z * G1 + x; return Math.abs(rel[i] - 
 export const relB = new Float32Array(G1 * G1), viaC = new Uint8Array(N); // relB: relevo original; viaC: 1 trilha, 2 estrada, 3 asfalto
 export const nat = new Array(N), occ = new Int32Array(N), tap = new Int32Array(N); // occ: objeto construído; tap: tapete ou enfeite baixo
 export const comodo = new Int16Array(N); export let casas = []; // cômodos fechados
-export const M = { S: null }, MALHA = { fora: [], assenta: null, perto: null, limpa: null }; // estradas que já vêm no mundo (cidade.js)
+export const M = { S: null }, MALHA = { vila: 1, fora: [], assenta: null, perto: null, limpa: null }; // estradas que já vêm no mundo (cidade.js)
 
 const doc = new Uint8Array(G1 * G1); // onde a água é doce, na terra firme
 // buraco cavado longe da água fica seco: 1 nos cantos do terreno onde não entra água
@@ -82,7 +82,7 @@ export function geraIlha() {
     if (k) nat[i] = { k };
   }
   for (const c of ILHOTAS) { const i = (c[1] | 0) * W + c[0]; nat[i] = { k: 'ferroN' }; nat[i + 2] = { k: 'ferroN' }; nat[i - W * 2] = { k: 'ferroN' }; nat[i - 3] = { k: 'acaizeiro' }; nat[i + W * 3] = { k: 'coqueiro' }; }
-  fazTocas(); if (MALHA.assenta) MALHA.assenta(rel, nat); MALHA.k = MALHA.fora.join();
+  fazTocas(); if (MALHA.assenta) MALHA.assenta(rel, nat); MALHA.k = MALHA.vila + MALHA.fora.join();
   for (let i = 0; i < N; i++) if (nat[i]) { if (NAT[nat[i].k].raio > 5) for (const j of [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]) nat[j] = null; if (nat[i]) natT[ladr(i)].push(i); } for (const l of natT) for (let k = l.length - 1; k >= 0; k--) if (!nat[l[k]]) l.splice(k, 1); nat.pronta = 1; relB.set(rel);
 }
 // tocas de onça: pedras em volta de um buraco. t.r = para onde a entrada olha
@@ -110,7 +110,7 @@ export const temMato = i => { const S = M.S, h = alt(i % W + .5, (i / W | 0) + .
 export function arvoreEm(i) { const n = natEm(i), x = i % W, z = i / W | 0; if (n) return NAT[n.k].tomba ? { k: n.k, q: NAT[n.k], e: .85 + hash(x, z, 42) * .4, a: hash(x, z, 41) * 6.28, fr: !(M.S.mods[i] && M.S.mods[i].vz > M.S.t) } : null; const l = M.S.pl[i], p = l && PECAS[l.k]; if (!p || !p.arv) return null; const c = (M.S.t - l.t) / p.dur; return c < .5 ? null : { k: p.arv, q: NAT[p.arv], e: .55 + Math.min(1, c) * .45, a: hash(i, 1, 2) * 6.28, pl: 1, fr: c >= 1 && !(l.vz > M.S.t) }; }
 
 // o lago cresceu: só fica grande se não houver nada construído onde a água entraria
-export function preparaLago(S) { if (S.lg == null) { S.lg = 1; const no = i => { const x = i % W + .5, z = (i / W | 0) + .5; return Math.hypot((x - 77) / 13.5, (z - 71) / 10) < 1; }; for (const T of ['piso', 'obj', 'pl']) for (const i in S[T]) if (no(+i)) S.lg = 0; for (const e in S.par) if (no(e >> 1)) S.lg = 0; } const g = S.lg ? 12 : 7; if (LAGO.rx === g && nat.pronta && MALHA.k === MALHA.fora.join()) return false; if (S.lg) Object.assign(LAGO, { x: 77, z: 71, rx: 12, rz: 8.5 }); else Object.assign(LAGO, { x: 76, z: 72, rx: 7, rz: 5 }); geraIlha(); return true; }
+export function preparaLago(S) { if (S.lg == null) { S.lg = 1; const no = i => { const x = i % W + .5, z = (i / W | 0) + .5; return Math.hypot((x - 77) / 13.5, (z - 71) / 10) < 1; }; for (const T of ['piso', 'obj', 'pl']) for (const i in S[T]) if (no(+i)) S.lg = 0; for (const e in S.par) if (no(e >> 1)) S.lg = 0; } const g = S.lg ? 12 : 7; if (LAGO.rx === g && nat.pronta && MALHA.k === MALHA.vila + MALHA.fora.join()) return false; if (S.lg) Object.assign(LAGO, { x: 77, z: 71, rx: 12, rz: 8.5 }); else Object.assign(LAGO, { x: 76, z: 72, rx: 7, rz: 5 }); geraIlha(); return true; }
 
 /* ---- blocos: S.blo[coluna] = lista de [nível, tipo, giro]. Cada nível tem meio metro e o nível 0 fica no chão plano ---- */
 export const yN = n => CHAO + n * .5, coluna = i => (M.S && M.S.blo && M.S.blo[i]) || VAZIO; const VAZIO = [];
@@ -181,5 +181,8 @@ const dura = i => { const n = natEm(i); return n && NAT[n.k].s; };
 export const ponteEm = (x, z) => coluna((z | 0) * W + (x | 0)).some(b => b[1] === 'ponte'); export const alturaPe = (x, z, h) => { const S = M.S; if (PONTE.l.length) { const q = tabu(x, z); if (q != null && (h == null || h > q - .75)) return Math.max(q, alt(x, z)); } if (S && S.blo[(z | 0) * W + (x | 0)] && ponteEm(x, z)) return Math.max(CHAO, alt(x, z)); return S && S.piso[(z | 0) * W + (x | 0)] ? CHAO + .12 : alt(x, z); };
 /* espalha a partir de uma casa sem atravessar parede nem bloco: serve para levantar do lado da cama, dentro do quarto. porta = 1 deixa passar por porta */
 export function semParede(i0, porta, f, max = 90, livre = null) { const S = M.S, pai = new Map([[i0, -1]]), l = [i0], muro = i => coluna(i).some(b => b[0] >= 0 && b[0] < 3), pas = e => !S.par[e] || PECAS[S.par[e].k].passa || (porta && PECAS[S.par[e].k].abre); for (let q = 0; q < l.length && q < max; q++) { const i = l[q]; if (f(i)) { const c = []; for (let j = i; j >= 0; j = pai.get(j)) c.unshift([j % W + .5, (j / W | 0) + .5]); return c; } for (const [j, e] of [[i - W, i * 2], [i + W, (i + W) * 2], [i - 1, i * 2 + 1], [i + 1, (i + 1) * 2 + 1]]) if (!pai.has(j) && pas(e) && !muro(j) && (!livre || livre(j))) { pai.set(j, i); l.push(j); } } return null; }
+// onde o corpo fica deitado: l = 1 é o outro lado da cama de casal
+export function leito(i, l) { const o = M.S.obj[i], [w, h] = dim(o), r = -(o.r || 0) * Math.PI / 2, s = o.k === 'camaC' ? (l ? .5 : -.5) : 0; return [i % W + w / 2 + Math.cos(r) * s, (i / W | 0) + h / 2 - Math.sin(r) * s]; }
+export const ehCama = k => k === 'cama' || k === 'camaC';
 export function aoLado(i) { const c = semParede(i, 0, j => !occ[j] && !bate(j % W + .5, (j / W | 0) + .5, .27, 0)); return c && c[c.length - 1]; }
 export function achaChao(x, z, R) { for (let r = 0; r <= R; r += .5) for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (!bate(X, Z, .3, 0) && alt(X, Z) > .1) return [X, Z]; } return null; }
