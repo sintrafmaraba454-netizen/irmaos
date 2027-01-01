@@ -21,6 +21,9 @@ Roda de graça no Cloudflare Workers. O servidor das salas é o `worker.js` (Dur
 - `public/js/som.js`: motor de som. `som(k)` toca aqui, `em(k,x,z)` toca no lugar, `laco(k,volume)` é som contínuo. Gravações em `public/som/`, com a licença e os créditos em `LICENCA.txt` (três são CC BY: manter o crédito).
 - `public/js/ambiente.js`: passos por tipo de chão, vozes dos bichos, mar, vento, noite, fogo e motores.
 - `public/js/controle.js`: controle de PS4 e parecidos (Gamepad API), quadro amarelo que anda nos menus, construção pelo controle e setas do controle remoto.
+- `public/js/gestos.js`: gestos com animação, sofá e rede, livros, coisas no chão (`S.cai`) e modelos da tela, bebedouro, parada e brinquedos.
+- `public/js/piscina.js`: água da piscina.
+- `public/js/onibus.js`: outras vilas, paradas, ônibus e passageiros.
 - `public/js/pixels.js`: ícones em pixel dos botões, corações e ferramentas.
 - `public/js/tela.js`: menus, alavanca que aparece onde toca, botões, barra de 9 itens, modo construção (mira parada no meio, arrastar move a tela, botão Colocar) e carregamento. A tela fica sempre deitada: em pé, `cena.js` (`ajusta`) gira o `body`; use `C.ponto(toque)` para converter coordenadas.
 - `public/js/three.min.js`: biblioteca three.js 0.188.0 (não editar).
@@ -105,8 +108,8 @@ Os blocos de `FINO` (`mundo.js`) ocupam uma casa inteira no mapa, mas são desen
 ## Pessoas
 `gente.js`: cabeça esculpida (`rosto`, `casca`), tronco, roupas e calçados. `partes(o)` faz as partes de cima e de baixo de braços e pernas, usadas também por `membros` em `palco.js`. Em `userData.p`, `pE`, `pD`, `bE`, `bD` giram no quadril e no ombro, e `jpE`, `jpD`, `jbE`, `jbD` dobram o joelho (positivo) e o cotovelo (negativo). `o.u` roupa de cima, `o.v` de baixo, `o.s` calçado (`CIMA`, `BAIXO`, `PES`). Personagem antigo sem `v` usa bermuda ou, se mulher, saia. O passo está em `posa` (`cena.js`).
 
-## Conversa e voz
-`fala()` aceita número (frase pronta) ou texto (até 160 letras); `UI.papo` mostra no canto. `voz.js`: quem liga o microfone abre uma ligação WebRTC de mão única com cada pessoa (`of`, `an`, `ic` dentro da mensagem `voz`). Sem conexão em 7 segundos, a voz vai pelo servidor em pedaços (`a`, 16 kHz, mu-law), só enquanto a pessoa fala.
+## Conversa
+`fala()` aceita número (frase pronta) ou texto (até 160 letras); `UI.papo` mostra no canto. Não há mais microfone.
 
 ## Piscina e banheiro
 Peça com `pisc` é um buraco com água: `naPisc(x, z)` dá 1 na borda e 2 dentro, `AGP` é o nível da água e `FUP` o fundo. Ao colocar, o terreno de dentro é cavado e os cantos ficam em `o.q`, para voltar quando tirar. `FAZ.banheiro` é o morador usando o vaso; `banheiroVila()` põe um banheiro também nas ilhas que já tinham a vila (`S.vila.b`).
@@ -124,9 +127,8 @@ A versão antiga, inspirada em Marabá, está na branch `irmaos-antigo`.
 - `jogos.js`: dominó, cartas, sinuca, videogame, instrumentos e estúdio. Não há jogador da máquina: só quem está na ilha. O mestre (`e.ho`) guarda a partida e manda o estado (`jg`) para todos, também de 4 em 4 segundos; os outros pedem lugar (`jq`), mandam jogadas (`jp`) e a mira da sinuca (`jm`); `jc` avisa a ilha. Se o mestre cai, outro da mesa assume (`tique`). `e.as` são os lugares, `e.jo` quem está na partida, `e.on` se ela começou, `e.tr` treino sozinho na sinuca. A conta das bolas usa passo fixo para dar igual em todos os celulares. Nomes e desenhos próprios, sem marca.
 - `palco.js`: tudo o que se vê nos jogos e na música. `MESAS[i]` guarda o estado de cada mesa (partida no chão usa número da casa + `NCHAO`), `eu.jg = [jogo, móvel, lugar]` vai na mensagem de posição e `posaJogo` põe a pessoa sentada, na sinuca ou tocando, com braços e pernas com juntas (`dobra`). `camPalco` são as câmeras. A tela usa o painel transparente `.palco` (`moldura` em `jogos.js`). Modelos com `L` no fim (`mesaJogoL`, `sinucaL`) são a mesa sem enfeite, usada durante a partida.
 
-## Quem criou manda no mundo
-Quem criou a ilha é quem tem a chave (`cri` no servidor, `J.meu` no jogo); os outros são visitas (`J.visita`). Visita só entra com essa pessoa lá dentro (`_fechada`), não guarda cópia da ilha e sai junto com ela: `Salvar e sair` manda `fim` e o servidor responde `_fim` a todos. Se a internet de quem criou cai, o servidor espera 30 segundos (`ESPERA`, `caiu()`, `alarm()`). Ao voltar, manda `quero` para comandar de novo. Ilha antiga sem chave: vale a primeira mochila de `S.inv`; se não houver, continua aberta como antes. `minha(código)` em `tela.js` diz se é deste aparelho.
-Depois do microfone, `refazSom()` cria outra saída de som, porque o iPhone deixa a antiga muda.
+## Mundo aberto para quem tem o código
+A ilha fica guardada no servidor e qualquer pessoa com o código entra quando quiser, com ou sem quem criou. Quem não criou é visita (`J.visita`): a ilha aparece em Minhas ilhas e em Continuar, mas a cópia fica só no servidor. Só quem tem a chave apaga. Quem comanda salva 4 segundos depois de assumir e a cada 40 segundos (`tSalva`, hora do relógio). Quando a ilha inteira chega de novo, `iguala()` aplica só a diferença, para não travar.
 
 ## Ilhas salvas
 `sv_sala_<código>` é a cópia da ilha no aparelho e `sv_ilhas` a lista com nome, modo e dia (`minhasIlhas()` em `tela.js`). Quem cria a ilha guarda `sv_chave_<código>` e a manda como subprotocolo do WebSocket; o servidor só apaga (`DELETE /sala/<código>`) com essa chave e sem ninguém dentro. Ilhas antigas não têm chave e saem só do aparelho.
@@ -150,3 +152,24 @@ Tudo que é elétrico funciona sempre. Placa solar, poste e fios são só enfeit
 
 ## Mapinha e lugares marcados
 `mapinha.js`: `#mini` no canto (norte sempre para cima), `#coord` com X, Z e o rumo, e `mapaGrande()`. A terra é desenhada uma vez em `base` (4 pontos por bloco, 2 no gráfico leve), em ladrilhos de 32 blocos, do mais perto para o mais longe; depois os ladrilhos em volta da pessoa são refeitos sempre, para mostrar obras novas. `marcas` é de cada pessoa e fica só no aparelho (`sv_marcas_<sala>`); a que tem `g: 1` está guiando: `C.feixe` é o facho de luz e `guia()` em `tela.js` o nome com a distância ou a seta na beirada. Ela para de guiar a 3 metros. No controle, Share abre o mapa e o analógico direito move a mira (`cursorMapa`).
+
+## Inventário, construção e câmera de cima
+- Abas em cima (`GRUPOS`). `FORA` esconde peças repetidas; `oculto(k)` esconde o que só existe na construção. O X deixa `eu.sel = -1`: a mão fica livre e o item continua na barra.
+- O martelo só tem casas e prédios, veículos, ruas e pontes, sempre visto de cima e sem prender em lote. Não há mais marcas de terreno.
+- `vista.cy` é o giro da câmera de cima. `cobertura()` esconde telhado, laje e andar de cima (`cob`) e abaixa a parede do lado da câmera.
+- `centroPecas()` monta só as peças perto de quem olha (`PC`): não tire, é o que segura o peso das vilas.
+
+## Gestos
+`GS` lista os gestos; `mostraGs(k, pid, alvo)` avisa todos e `poseGs` faz a pose. Beijo só entre o par, adultos. Nada de cena de sexo: o oba-oba é só edredom fechado e corações.
+
+## Bichos
+`NADA` diz quem nada (`bate` com quem = 5) e `BOIA` (`cena.js`) quanto do corpo afunda. Comem milho jogado (`S.cai`), cocho (`o.q`) e bebem no `bebedouroA` (`o.ag` água, `o.su` sujeira).
+
+## Sobrados
+`sobrado()` em `prontas.js`. Móvel comum só fica no chão, então no andar de cima os móveis são enfeites (`aSofa`, `aTapete`...), postos por `b.e()` e `poeEnf()`.
+
+## Outras vilas e ônibus
+`VILAS` em `onibus.js`; `fazVilas()` roda uma vez por ilha (`S.vila.ob2`) e só constrói onde está livre. `S.vila.pt` são as paradas, na ordem. `FAZ.onibus` é o motorista e `FAZ.viaja` o passageiro. Os bancos ficam em `car.lo[pessoa]`; `banco()`, `sobe()` e `desceDo()` em `carros.js`. Jogador pede para descer com `desce` e o ônibus para.
+
+## Virar o celular
+`GIRO` em `carros.js` lê o sensor de movimento e vale como volante; a alavanca tem preferência. O iPhone pede permissão a cada abertura.

@@ -2,7 +2,7 @@
 import { W, CHAO, NAT, PECAS, BICHOS } from './config.js';
 import { M, clamp, alt, natEm, objEm, comodo, casas, coluna, yN, arvoreEm } from './mundo.js';
 import { solta, vista } from './cena.js';
-import { em } from './som.js';
+import { em } from './som.js'; import { larga } from './gestos.js';
 export const Q = { avisou: {} }; // ferramentas do jogo.js
 export const rachas = {}, caindo = []; // rachas[i] = { r quanto rachou, g lado de quem corta, t }
 const FOLHA = ['#5d7a34', '#7a9a4a', '#6f8f3e', '#8aa65a'];
@@ -31,7 +31,7 @@ const ponto = (c, a) => [c.x + Math.sin(c.d) * a, c.z + Math.cos(c.d) * a];
 function bateu(c) {
   c.bateu = 1; const [x, z] = ponto(c, c.H * .65), d = Math.hypot(x - Q.eu.x, z - Q.eu.z); em('cai', x, z, 60); if (d < 14) vista.treme = Math.max(vista.treme || 0, .45 * (1 - d / 16)); if (d < 26) for (let q = 1; q <= 5; q++) { const [px, pz] = ponto(c, c.H * q / 5); solta(px, alt(px, pz) + .25, pz, q > 2 ? FOLHA : ['#b39a78', '#8a7358'], q > 2 ? 12 : 5, 1.3); }
   if (!c.cel) return; esmaga(c, true); if (c.quebrou) Q.avisa(c.p, { t: 'toast', s: 'A árvore caiu em cima da construção!', som: 'nao' });
-  const q = NAT[c.k], g = { ...q.d }; if (c.f) g[q.fr] = (g[q.fr] || 0) + q.q; Q.ganha(c.p, g);
+  const q = NAT[c.k], g = { ...q.d }; if (c.f) g[q.fr] = (g[q.fr] || 0) + q.q; const n = g.madeira || 0; delete g.madeira; if (n) { const p = Math.min(7, Math.ceil(n / 2)), T = c.H * FUST[c.k]; for (let k = 0; k < p; k++) { const [x, z] = ponto(c, .9 + (k + .5) / p * Math.max(1.6, T - .6)), l = (k % 2 ? 1 : -1) * (.45 + Math.random() * .3); larga('madeira', Math.floor(n / p) + (k < n % p ? 1 : 0), x + Math.cos(c.d) * l, z - Math.sin(c.d) * l); } } if (Object.keys(g).length) Q.ganha(c.p, g);
 }
 // altura do tronco em cima de um ponto, enquanto a árvore desce
 function esmaga(c, tudo) {

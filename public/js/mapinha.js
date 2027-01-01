@@ -49,9 +49,9 @@ function ladrilho(tx, tz) {
 }
 function terra(tempoMax) { // desenha o que falta, do mais perto para o mais longe
   if (!base) { Q = C.tv.l ? 2 : 4; base = document.createElement('canvas'); base.width = base.height = W * Q; bg = base.getContext('2d'); }
-  if (mundoV !== M.S) { mundoV = M.S; feito = new Uint8Array(NT * NT); falta = NT * NT; bg.fillStyle = MAR; bg.fillRect(0, 0, W * Q, W * Q); }
+  if (mundoV !== M.S) { mundoV = M.S; feito = new Uint8Array(NT * NT); falta = NT * NT; J.mp.clear(); bg.fillStyle = MAR; bg.fillRect(0, 0, W * Q, W * Q); }
   const t0 = performance.now(), ex = eu.x / T - .5, ez = eu.z / T - .5; if (falta) { do { let m = -1, d = 1e9; for (let i = 0; i < NT * NT; i++) if (!feito[i]) { const q = (i % NT - ex) ** 2 + ((i / NT | 0) - ez) ** 2; if (q < d) { d = q; m = i; } } feito[m] = 1; falta--; ladrilho(m % NT, m / NT | 0); } while (falta && performance.now() - t0 < tempoMax); return; }
-  if (++vez % 6) return; const k = vez / 6; if (k % 3 === 0) { const r = (k / 3) % 4, a = clamp(Math.floor(ex + (r & 1)), 0, NT - 1), b = clamp(Math.floor(ez + (r >> 1)), 0, NT - 1); ladrilho(a, b); } else ladrilho(k % NT, (k / NT | 0) % NT);
+  if (++vez % 9 || !J.mp.size) return; if (J.mp.has(-1)) { J.mp.clear(); feito.fill(0); falta = NT * NT; return; } let m = null, d = 1e9; for (const i of J.mp) { const q = (i % NT - ex) ** 2 + ((i / NT | 0) - ez) ** 2; if (q < d) { d = q; m = i; } } J.mp.delete(m); ladrilho(m % NT, m / NT | 0);
 }
 
 /* ---- desenhos por cima ---- */
@@ -82,7 +82,7 @@ function desenhaMini() {
 function coordenadas() { const s = Math.floor(eu.x) + '|' + Math.floor(eu.z) + '|' + LADO[((Math.round(olha() / Math.PI * 4) % 8) + 8) % 8]; if (s === cx) return; cx = s; const [x, z, l] = s.split('|'), e = document.querySelector('#coord'); e.innerHTML = `<i>X</i>${x}<i>Z</i>${z}<b>${l}</b>`; }
 export function iniciaMapa(d) { D = d; tela = document.querySelector('#mini canvas'); }
 let qn = 0; export function mapinha() { // a cada quadro, com o jogo rodando
-  carregaM(); qn++; terra(D.aberto() ? 9 : C.tv.l ? 2 : 3); const gm = marcas.find(m => m.g);
+  carregaM(); qn++; (D.aberto() || !base || qn % 3 === 0) && terra(D.aberto() ? 9 : 2); const gm = marcas.find(m => m.g);
   if (gm) { const q = longe(gm), y = Math.max(0, alt(gm.x, gm.z)); if (q < 3.2 && !D.aberto()) { delete gm.g; grava(); som('missao'); C.feixe(null); } else { C.feixe(gm.x, gm.z, TIPOS[gm.t][1]); D.guia(gm.n, gm.x, y + 2.2, gm.z, TIPOS[gm.t][1]); } } else C.feixe(null);
   if (grande) return grande(); if (qn % 2 === 0) desenhaMini(); if (qn % 6 === 1) coordenadas();
 }
@@ -120,7 +120,7 @@ export function mapaGrande(volta, sel) {
       // quadriculado discreto, de 50 em 50
       g.strokeStyle = '#ffffff24'; g.fillStyle = '#ffffffb0'; g.lineWidth = r; g.font = `600 ${9 * r}px system-ui,sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; const ps = z < 1.6 ? 100 : z < 5 ? 50 : 10; g.beginPath(); for (let q = ps; q < W; q += ps) { if (X(q) > 0 && X(q) < n) { g.moveTo(X(q), 0); g.lineTo(X(q), n); g.fillText(q, X(q) + 2 * r, 2 * r); } if (Y(q) > 12 * r && Y(q) < n) { g.moveTo(0, Y(q)); g.lineTo(n, Y(q)); g.fillText(q, 2 * r, Y(q) + 2 * r); } } g.stroke();
       const nome = (x, y, s, cor, t = 13) => { g.font = `700 ${t * r}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = 3.4 * r; g.strokeStyle = '#17130fd0'; g.strokeText(s, x, y); g.fillStyle = cor; g.fillText(s, x, y); };
-      nome(X(420), Y(102), 'Cidade', '#dff1ff'); nome(X((VILA.x0 + VILA.x1) / 2), Y(VILA.z0 + 2), VILA.n, '#ffe9bd', 12);
+      nome(X(420), Y(102), 'Cidade', '#dff1ff'); for (const p of (M.S.vila && M.S.vila.pt) || []) if (p[3] !== 'Centro' && !/Março/.test(p[3])) nome(X(p[0]), Y(p[1]) - 10, p[3], '#ffe9bd', 12); nome(X((VILA.x0 + VILA.x1) / 2), Y(VILA.z0 + 2), VILA.n, '#ffe9bd', 12);
       const gm = marcas.find(m => m.g); if (gm) { g.strokeStyle = '#fff'; g.lineWidth = 2.4 * r; g.lineCap = 'round'; g.setLineDash([.1, 6 * r]); g.beginPath(); g.moveTo(X(eu.x), Y(eu.z)); g.lineTo(X(gm.x), Y(gm.z)); g.stroke(); g.setLineDash([]); }
       for (const id in J.outros) { const o = J.outros[id]; if (o.x == null) continue; g.fillStyle = '#ffd34a'; g.strokeStyle = '#17130f'; g.lineWidth = 2 * r; g.beginPath(); g.arc(X(o.x), Y(o.z), 5.5 * r, 0, 7); g.fill(); g.stroke(); nome(X(o.x), Y(o.z) - 9 * r, o.n, '#ffe08a', 12); }
       seta(g, X(eu.x), Y(eu.z), 1.15 * r, olha()); for (const m of [...marcas].sort((a, b) => a.z - b.z)) { alfinete(g, X(m.x), Y(m.z), (m === esc ? 1.3 : 1) * r, m.t, m.g || m === esc); if (z > 2 || m === esc) nome(X(m.x), Y(m.z) + 12 * r, m.n, '#fff', 11); }
