@@ -147,3 +147,6 @@ Tudo que é elétrico funciona sempre. Placa solar, poste e fios são só enfeit
 - Pesca em `jogo.js` (`lanca`, `puxa`, `pescando`): `pesca.s` é 0 chegando e beliscando, 1 boia afundou, 2 briga (`te` força da linha, `ru` corrida, `d` distância), 3 saindo da água. Segurar puxa, soltar quando ele corre. Na briga a vista acompanha o peixe e depois volta (`olhar`). `boia()` vai na posição, para os outros verem.
 - Arapuca em `fauna.js` (`chamaAve`, `naArapuca`): com isca, um pássaro vem voando, pousa a uns 2,5 m, vai comendo e é preso. Gente a menos de 3 m espanta.
 - O estilingue usa `arco()` com pedra; o pião fica em `pioes` (mensagem `pi`), não é salvo.
+
+## Mapinha e lugares marcados
+`mapinha.js`: `#mini` no canto (norte sempre para cima), `#coord` com X, Z e o rumo, e `mapaGrande()`. A terra é desenhada uma vez em `base` (4 pontos por bloco, 2 no gráfico leve), em ladrilhos de 32 blocos, do mais perto para o mais longe; depois os ladrilhos em volta da pessoa são refeitos sempre, para mostrar obras novas. `marcas` é de cada pessoa e fica só no aparelho (`sv_marcas_<sala>`); a que tem `g: 1` está guiando: `C.feixe` é o facho de luz e `guia()` em `tela.js` o nome com a distância ou a seta na beirada. Ela para de guiar a 3 metros. No controle, Share abre o mapa e o analógico direito move a mira (`cursorMapa`).
