@@ -17,12 +17,12 @@ export function nasceAve(k) { const l = arvores(); if (!l.length) return null; f
 function voaPara(b, x, z, y, est) { b.v0 = [b.x, b.z, b.yy]; b.v1 = [x, z, y]; b.vd = Math.max(1, Math.hypot(x - b.x, z - b.z)); b.vp = 0; b.est = 1; b.dep = est; }
 export function ave(b, q, dt, js) {
   const S = M.S, noite = X.noite(); if (b.yy == null) { b.yy = alt(b.x, b.z) + (b.y || 5); b.est = 0; }
+  if (b.ar != null && b.est !== 1) return naArapuca(b, dt, js);
   const susto = b.irado > 0 || js.some(p => Math.hypot(p.x - b.x, p.z - b.z, ((p.py ?? 1) + 1 - b.yy) * .8) < (b.est === 2 ? 5 : 2.6));
   if (b.est === 1) { // voando: sobe em arco e desce no pouso
     b.vp += q.v * (susto ? 1.35 : 1) * dt / b.vd; const t = Math.min(1, b.vp), s = t * t * (3 - 2 * t), arco = Math.min(4.5, 1 + b.vd * .13) * Math.sin(Math.PI * t), ond = q.ave === 1 ? Math.sin(b.vp * b.vd * 2.2) * .16 : 0; const nx = b.v0[0] + (b.v1[0] - b.v0[0]) * t, nz = b.v0[1] + (b.v1[1] - b.v0[1]) * t; if (t < .97) b.ang = Math.atan2(b.v1[0] - b.v0[0], b.v1[1] - b.v0[1]) + Math.sin(b.vp * 6) * .12; b.x = nx; b.z = nz; b.yy = Math.max(b.v0[2] + (b.v1[2] - b.v0[2]) * s + arco + ond, alt(nx, nz) + .1); b.m = 1; b.vel = 4;
-    if (t >= 1) { b.yy = b.v1[2]; b.est = b.dep; b.m = 0; b.w = b.est === 2 ? 4 + R() * 7 : 7 + R() * 16; if (b.noN != null) { const v = S.nin[b.noN] || 0; if (v < 5 && natEm(b.noN)) X.mu('nin', b.noN, v + 1); b.w = v >= 4 ? 18 + R() * 20 : 3 + R() * 2; b.noN = null; } const o = b.tr1 && S.obj[b.tr1]; if (o && o.k === 'arapuca' && o.isca && !o.pego) { X.mu('obj', b.tr1, { ...o, pego: b.k, isca: 0 }); delete X.J.bichos[b.id]; X.todos({ t: 'som', k: 'passarim', x: b.x, z: b.z }); X.todos({ t: 'toast', s: 'A arapuca pegou: ' + q.n, k: 'av_' + b.k, som: 'pega' }); return; } b.tr1 = 0; }
+    if (t >= 1) { b.yy = b.v1[2]; b.pp = .8; b.est = b.dep; b.m = 0; b.w = b.est === 2 ? 4 + R() * 7 : 7 + R() * 16; if (b.noN != null) { const v = S.nin[b.noN] || 0; if (v < 5 && natEm(b.noN)) X.mu('nin', b.noN, v + 1); b.w = v >= 4 ? 18 + R() * 20 : 3 + R() * 2; b.noN = null; } }
   } else { b.m = 0; if (b.w <= 0 || susto) { if (noite && !susto) { b.w = 12; return fim(b); }
-      if (!susto && q.ave === 1) { let m = 0, md = 48; for (const i in S.obj) { const o = S.obj[i]; if (o.k !== 'arapuca' || !o.isca || o.pego || !PECAS.arapuca.pega.includes(b.k)) continue; const x = i % W + .5, z = (i / W | 0) + .5, d = Math.hypot(x - b.x, z - b.z); if (d < md && !js.some(p => Math.hypot(p.x - x, p.z - z) < 5.5)) { md = d; m = +i; } } if (m && R() < .35) { b.tr1 = m; voaPara(b, m % W + .5, (m / W | 0) + .5, alt(m % W + .5, (m / W | 0) + .5) + .1, 2); return fim(b); } }
       if (!susto && q.ave === 1 && R() < .35) for (let t = 0; t < 12; t++) { const a = R() * 6.28, d = 4 + R() * 14, x = clamp(b.x + Math.cos(a) * d, 8, W - 8), z = clamp(b.z + Math.sin(a) * d, 8, W - 8), h = alt(x, z); if (h > .3 && h < 2.5 && mata(x, z) < .5 && !bate(x, z, .3, 1) && !js.some(p => Math.hypot(p.x - x, p.z - z) < 7)) { voaPara(b, x, z, h + .02, 2); return fim(b); } }
       // ninho: escolhe uma árvore grande, busca capim no chão e volta até terminar; depois fica chocando
       if (!susto && !noite && b.nh != null) { const nd = natEm(b.nh), v = S.nin[b.nh] || 0; if (!nd || nd.k !== 'arvore2' || b.nv > 14) { b.nh = null; b.nv = 0; } else { const X0 = b.nh % W + .5, Z0 = (b.nh / W | 0) + .5; if (b.leva || v >= 5) { b.leva = 0; b.nv = (b.nv || 0) + 1; b.noN = b.nh; voaPara(b, X0 + .1, Z0, topo(b.nh) - .4, 0); return fim(b); } for (let t = 0; t < 14; t++) { const a = R() * 6.28, d = 2 + R() * 8, x = clamp(X0 + Math.cos(a) * d, 8, W - 8), z = clamp(Z0 + Math.sin(a) * d, 8, W - 8), h = alt(x, z); if (h > .3 && h < 9 && !bate(x, z, .3, 1)) { b.leva = 1; voaPara(b, x, z, h + .02, 2); return fim(b); } } b.nh = null; } }
@@ -30,6 +30,20 @@ export function ave(b, q, dt, js) {
       const i = arvorePerto(b.x, b.z, susto ? 26 : 34); if (i >= 0) { const [x, z, y] = pousoEm(i); voaPara(b, x, z, y, 0); } else b.w = 3; b.irado = 0;
     } else if (b.est === 2 && R() < dt * 1.5) { b.ang += (R() - .5) * 2; } else if (R() < dt * .12) b.ang += (R() - .5) * 2.4;
   } fim(b);
+}
+/* arapuca: um passarinho vem voando, desce a uns passos, chega pulando e bicando o chão, entra e come a isca até a arapuca cair */
+const ESP = {}; function naArapuca(b, dt, js) {
+  const S = M.S, i = b.ar, o = S.obj[i], x = i % W + .5, z = (i / W | 0) + .5; b.m = 0; b.ge = 0; if (!o || !o.isca || o.pego) { b.ar = null; b.w = 0; return fim(b); }
+  if (js.some(p => Math.hypot(p.x - x, p.z - z) < 3.1)) { b.ar = null; b.irado = 2; b.w = 0; ESP[i] = S.t + 9; return fim(b); } // alguém chegou perto demais
+  if (b.est !== 2) { for (let t = 0; t < 24; t++) { const a = R() * 6.28, d = 2.2 + R() * .9, X0 = x + Math.cos(a) * d, Z0 = z + Math.sin(a) * d; if (t < 20 && (bate(X0, Z0, .2, 1) || Math.abs(alt(X0, Z0) - alt(x, z)) > .6)) continue; voaPara(b, X0, Z0, alt(X0, Z0) + .02, 2); break; } return fim(b); }
+  const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz); if (b.hp1 > 0) { const q = Math.min(dt, b.hp1); b.hp1 -= dt; b.x += Math.sin(b.ang) * b.hv * q; b.z += Math.cos(b.ang) * b.hv * q; b.yy = alt(b.x, b.z) + .02 + Math.sin(Math.PI * Math.max(0, b.hp1) / .24) * .11; b.m = 1; if (b.hp1 <= 0) { b.pp = .2 + R() * .5; b.bic = R() < .55; } return fim(b); }
+  b.yy = alt(b.x, b.z) + .02; if (d < .24) { b.ge = 1; b.co = (b.co || 0) + dt; if (b.co > 3.4) { X.mu('obj', i, { ...o, pego: b.k, isca: 0 }); X.todos({ t: 'som', k: 'passarim', x, z }); X.todos({ t: 'fx', f: 'poe', i }); delete X.J.bichos[b.id]; } return fim(b); }
+  b.co = 0; b.pp = (b.pp ?? .8) - dt; if (b.bic) b.ge = 1; if (b.pp <= 0) { b.bic = 0; b.ang = Math.atan2(dx, dz) + (d > .9 ? (R() - .5) * .7 : 0); b.hp1 = .24; b.hv = Math.min(.34, d) / .24; } fim(b);
+}
+function chamaAve(i, x, z) { // o passarinho mais perto vai para a arapuca; sem nenhum por perto, um chega voando de longe
+  const J = X.J, S = M.S; if (Object.values(J.bichos).some(b => b.ar === i)) return; if (!(ESP[i] > 0) || ESP[i] - S.t > 20) ESP[i] = S.t + 3 + R() * 5; if (S.t < ESP[i]) return; ESP[i] = S.t + 12; const l = PECAS.arapuca.pega; let m = null, md = 55;
+  for (const k in J.bichos) { const b = J.bichos[k]; if (b.own || b.ar != null || b.est === 1 || !l.includes(b.k)) continue; const d = Math.hypot(b.x - x, b.z - z); if (d > 7 && d < md) { md = d; m = b; } }
+  if (!m) { const a = R() * 6.28, X0 = clamp(x + Math.cos(a) * 32, 5, W - 5), Z0 = clamp(z + Math.sin(a) * 32, 5, W - 5); m = X.solto(l[R() * l.length | 0], X0, Z0); m.yy = alt(X0, Z0) + 11; m.est = 0; } m.ar = i; m.nh = null; m.leva = 0; m.irado = 0; m.bic = 0; m.hp1 = 0;
 }
 const fim = b => { b.y = Math.max(.01, b.yy - alt(b.x, b.z)); b.pos = b.est === 1 ? 0 : 1; };
 
@@ -51,8 +65,8 @@ export function aquatico(b, q, dt, js) {
 
 /* ---- armadilha de chão: bicho solto por perto vem comer a isca ---- */
 export function armadilhas(js) {
-  const S = M.S, J = X.J; for (const i in S.obj) { const o = S.obj[i], p = PECAS[o.k]; if (!p.isca || !o.isca || o.pego) continue; const x = i % W + .5, z = (i / W | 0) + .5, longe = !js.some(g => Math.hypot(g.x - x, g.z - z) < 5.5); if (!longe) continue;
+  const S = M.S, J = X.J; for (const i in S.obj) { const o = S.obj[i], p = PECAS[o.k]; if (!p.isca || !o.isca || o.pego) continue; const x = i % W + .5, z = (i / W | 0) + .5; if (o.k === 'arapuca') { if (!js.some(g => Math.hypot(g.x - x, g.z - z) < 3.1)) chamaAve(+i, x, z); continue; } const longe = !js.some(g => Math.hypot(g.x - x, g.z - z) < 5.5); if (!longe) continue;
     if (o.k === 'armadilha') { let m = null, md = 24; for (const k in J.bichos) { const b = J.bichos[k]; if (b.own || !p.pega.includes(b.k)) continue; const d = Math.hypot(b.x - x, b.z - z); if (d < md) { md = d; m = b; } } if (m) { m.at = +i; if (md < 1.25) { pegou(i, o, m.k); delete J.bichos[m.id]; continue; } } }
-    if (S.t - (o.ti || S.t) > 75 && R() < .05) pegou(i, o, o.k === 'arapuca' ? p.pega[R() * p.pega.length | 0] : 'coelho'); } }
+    if (S.t - (o.ti || S.t) > 75 && R() < .05) pegou(i, o, 'coelho'); } }
 function pegou(i, o, k) { X.mu('obj', +i, { ...o, pego: k, isca: 0 }); X.todos({ t: 'toast', s: (o.k === 'arapuca' ? 'A arapuca pegou: ' : 'A armadilha pegou: ') + BICHOS[k].n, som: 'pega' }); }
 export function vaiArmadilha(b, dt, vai) { const o = M.S.obj[b.at]; if (!o || !o.isca || o.pego) { b.at = 0; return false; } vai(b, b.at % W + .5, (b.at / W | 0) + 1.35, 1.6, dt); return true; }

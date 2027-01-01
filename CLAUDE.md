@@ -130,3 +130,20 @@ Depois do microfone, `refazSom()` cria outra saída de som, porque o iPhone deix
 
 ## Ilhas salvas
 `sv_sala_<código>` é a cópia da ilha no aparelho e `sv_ilhas` a lista com nome, modo e dia (`minhasIlhas()` em `tela.js`). Quem cria a ilha guarda `sv_chave_<código>` e a manda como subprotocolo do WebSocket; o servidor só apaga (`DELETE /sala/<código>`) com essa chave e sem ninguém dentro. Ilhas antigas não têm chave e saem só do aparelho.
+
+## Colocar direto da mão
+Toda peça de `PECAS` é também um item `pc_<nome>`, igual aos bichos (`bi_`), pássaros (`av_`), moradores, veículos e blocos. Com um deles na mão, `miraMao()` em `tela.js` mostra o fantasma (`mO`), o botão de ataque vira Colocar (`poeDaMao()` em `jogo.js`) e `#bR` é o Girar (setas ←→ no controle). O modo construção (martelo) continua existindo. Na sobrevivência, `soMat` e `temB` conferem material. `GRUPOS` em `tela.js` são as divisões do inventário; não há quadrados vazios. Não existe mais voo por toque duplo na seta.
+
+## Enfeites pequenos
+`enfeites.js`: `MO[k]` são os objetos pequenos (louça, higiene, enfeites, eletrônicos) e `grandes()` os móveis novos. Peça com `t: 'enf'` em `PECAS`; `par: 1` vai na parede. Ficam em `M.S.enf[id] = [k, x, y, z, giro]`, em qualquer ponto em cima de móvel ou chão; `caiEnf` cuida deles quando o móvel sai. Sem marcas reais nos rótulos.
+
+## Avisos
+No topo só aparece quem entrou e quem saiu (`J.ui.avisa`). Nascimentos e o resto não avisam: `todos` joga fora os textos e deixa só o som. A linha pequena em cima da barra (`toast`) é só para explicar por que algo não deu certo. Não acrescente avisos novos.
+
+## Energia
+Tudo que é elétrico funciona sempre. Placa solar, poste e fios são só enfeite.
+
+## Pesca, arapuca, estilingue e pião
+- Pesca em `jogo.js` (`lanca`, `puxa`, `pescando`): `pesca.s` é 0 chegando e beliscando, 1 boia afundou, 2 briga (`te` força da linha, `ru` corrida, `d` distância), 3 saindo da água. Segurar puxa, soltar quando ele corre. Na briga a vista acompanha o peixe e depois volta (`olhar`). `boia()` vai na posição, para os outros verem.
+- Arapuca em `fauna.js` (`chamaAve`, `naArapuca`): com isca, um pássaro vem voando, pousa a uns 2,5 m, vai comendo e é preso. Gente a menos de 3 m espanta.
+- O estilingue usa `arco()` com pedra; o pião fica em `pioes` (mensagem `pi`), não é salvo.
