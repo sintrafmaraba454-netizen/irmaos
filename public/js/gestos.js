@@ -3,7 +3,7 @@
    Mensagem { t: 'gs', k, i: quem, c: com quem }: todos os aparelhos animam. p.gs = { k, t, d, l } fica na pessoa enquanto dura (l = 1 é quem recebe). */
 import * as THREE from './three.min.js';
 import { W, CHAO, ITENS, PECAS } from './config.js';
-import { M, clamp, alt, dim, bate, aoLado, leito, naPisc } from './mundo.js';
+import { M, clamp, alt, dim, bate, aoLado, leito, naPisc, meioO, lado } from './mundo.js';
 import { KD, MAT, def, cx, cil, esf, loft, tempo } from './modelos.js';
 import { solta, vista } from './cena.js';
 import { K } from './carros.js';
@@ -49,8 +49,8 @@ export function camGs(cam, dt, eu) {
   const a = g.a + Math.sin(g.t * .35) * .12, f = g.k === 'beijo' ? .22 : g.k === 'flor' || g.k === 'anel' ? .5 : .2, X = eu.x + Math.sin(eu.ang) * f, Z = eu.z + Math.cos(eu.ang) * f, b = g.k === 'flor' || g.k === 'anel' ? 1.05 : g.k === 'le' ? .78 : g.k === 'beijo' ? 1.42 : 1.25; cam.position.set(eu.x + Math.sin(a) * g.D + (X - eu.x) * .6, y + b + (g.k === 'le' ? .75 : g.k === 'beijo' ? .12 : .35), eu.z + Math.cos(a) * g.D + (Z - eu.z) * .6); cam.up.set(0, 1, 0); cam.lookAt(X, y + b, Z); cam.updateMatrixWorld();
 }
 /* ---- sentar e deitar: sofá e rede cabem dois ---- */
-export const duplo = k => k === 'camaC' || k === 'sofa' || k === 'rede', frenteDoMovel = (i, l = 0) => { const o = M.S.obj[i], [w, h] = dim(o), r = o.r || 0, a = -r * PI / 2, d = (r & 1 ? w : h) / 2 + .32; return [i % W + w / 2 + Math.sin(a) * d + Math.cos(a) * l, (i / W | 0) + h / 2 + Math.cos(a) * d - Math.sin(a) * l, a + PI]; };
-export function vagaSofa(i, l) { const o = M.S.obj[i], [w, h] = dim(o), a = -(o.r || 0) * PI / 2, s = l ? .44 : -.44; return [i % W + w / 2 + Math.cos(a) * s + Math.sin(a) * .06, (i / W | 0) + h / 2 - Math.sin(a) * s + Math.cos(a) * .06, a]; }
+export const duplo = k => k === 'camaC' || k === 'sofa' || k === 'rede', frenteDoMovel = (i, l = 0) => { const o = M.S.obj[i], [w, h] = dim(o), r = o.r || 0, a = -r * PI / 2, d = (lado(o) & 1 ? w : h) / 2 + .32; return [i % W + w / 2 + Math.sin(a) * d + Math.cos(a) * l, (i / W | 0) + h / 2 + Math.cos(a) * d - Math.sin(a) * l, a + PI]; };
+export function vagaSofa(i, l) { const o = M.S.obj[i], [X, Z] = meioO(i, o), a = -(o.r || 0) * PI / 2, s = l ? .44 : -.44; return [X + Math.cos(a) * s + Math.sin(a) * .06, Z - Math.sin(a) * s + Math.cos(a) * .06, a]; }
 const gente2 = () => [...Object.values(K.J.outros), ...Object.values(MOR)].filter(p => p.x != null), ocup = (x, z) => gente2().some(p => (p.st === 5 || p.st === 4) && Math.hypot(p.x - x, p.z - z) < .4);
 function senta2(i) { const e = K.eu, l = Math.hypot(vagaSofa(i, 0)[0] - e.x, vagaSofa(i, 0)[1] - e.z) < Math.hypot(vagaSofa(i, 1)[0] - e.x, vagaSofa(i, 1)[1] - e.z) ? 0 : 1, v = ocup(...vagaSofa(i, l)) ? 1 - l : l, q = vagaSofa(i, v); if (ocup(q[0], q[1])) return K.toast('Já tem gente aqui', null, 'nao'); e.st = 5; e.x = q[0]; e.z = q[1]; e.ang = q[2]; vista.yaw = q[2]; vista.pit = -.1; e.mov = +i; e.lado = v; }
 export function deita2(i) { const e = K.eu, o = M.S.obj[i]; if (!o) return; let l = e.mov === +i ? e.lado : 0; if (ocup(...leito(i, l))) l = 1 - l; if (ocup(...leito(i, l))) return K.toast('Já tem gente aqui', null, 'nao'); [e.x, e.z] = leito(i, l); e.st = 4; e.dei = +i; e.mov = +i; e.lado = l; vista.pit = .2; K.pede({ a: 'deita', c: +i, l }); K.toast('Descansando. Ande para levantar'); }

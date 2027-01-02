@@ -1,5 +1,5 @@
 /* A ilha: relevo, natureza, onde dá para andar e onde dá para construir. */
-import { W, W0, W1, MORROSC, CURSOSC, CIDADE, CHAO, INICIO, LAGO, MONTE, NAT, PECAS, MORROS, CURSOS, LAGOA, TOCA0 } from './config.js';
+import { W, W0, W1, MORROSC, CURSOSC, CIDADE, CHAO, INICIO, LAGO, MONTE, NAT, PECAS, MORROS, CURSOS, LAGOA, TOCA0, DIA, CLARO } from './config.js';
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 export function hash(x, y, s) { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 export function ruido(x, y, s) { const xi = Math.floor(x), yi = Math.floor(y), fx = sm(x - xi), fy = sm(y - yi), a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }
@@ -145,7 +145,16 @@ export function raioB(ox, oy, oz, dx, dy, dz, max) { let ux = -1, un = 0, i0 = -
 export const yPar = (x, z, o) => { const S = M.S, i = z * W + x, j = o ? i - 1 : i - W; if (S.piso[i] || S.piso[j]) return CHAO + .1; return Math.min(alt(x, z), o ? alt(x, z + 1) : alt(x + 1, z)) + .02; };
 export const borda = (x, z, o) => (z * W + x) * 2 + o;
 export function refaz() { occ.fill(0); tap.fill(0); const S = M.S; for (const i in S.obj) marca(+i, S.obj[i], +i + 1); refazCasas(); }
-export function dim(o) { const p = PECAS[o.k], w = p.w || 1, h = p.h || 1; return o.r & 1 ? [h, w] : [w, h]; }
+// relógio: o sol fica 680 segundos e a noite 280. S.t0 acerta as ilhas do tempo em que o dia tinha 600
+const mod = (a, b) => ((a % b) + b) % b;
+export function acertaRelogio(S) { if (S.t0 != null) return; const h = mod(S.t / 25 + 8, 24), n = Math.floor((S.t + 200) / 600), p = h >= 5.6 && h < 18.4 ? (h - 5.6) / 12.8 * CLARO : CLARO + mod(h - 18.4, 24) / 11.2 * (DIA - CLARO); S.t0 = +(S.t - p - (n - Math.floor((p + 140) / DIA)) * DIA).toFixed(2); }
+export function horaDe(S) { if (S.t0 == null) acertaRelogio(S); const p = mod(S.t - S.t0, DIA); return (p < CLARO ? 5.6 + p / CLARO * 12.8 : 18.4 + (p - CLARO) / (DIA - CLARO) * 11.2) % 24; }
+export const diaDe = S => { if (S.t0 == null) acertaRelogio(S); return Math.floor((S.t - S.t0 + 140) / DIA) + 1; };
+export const ateManha = S => mod(37 - mod(S.t - S.t0, DIA), DIA); // segundos até 6h20
+// lado (0 a 3) de um móvel girado em qualquer ângulo, e o meio dele
+export const lado = o => Math.round(o.r || 0) & 3;
+export const meioO = (i, o) => { const [w, h] = dim(o); return [i % W + w / 2 + (o.d ? o.d[0] : 0), (i / W | 0) + h / 2 + (o.d ? o.d[1] : 0)]; };
+export function dim(o) { const p = PECAS[o.k], w = p.w || 1, h = p.h || 1; return Math.round(o.r || 0) & 1 ? [h, w] : [w, h]; }
 export function marca(i, o, v) { const p = PECAS[o.k], [w, h] = dim(o), a = p.plano || !p.s ? tap : occ; for (let b = 0; b < h; b++) for (let c = 0; c < w; c++) a[i + b * W + c] = v; }
 export function objEm(i) { const S = M.S, v = occ[i] || tap[i]; return v ? [v - 1, S.obj[v - 1]] : null; }
 const VIZ = i => [[i * 2, i - W], [i * 2 + 1, i - 1], [(i + W) * 2, i + W], [(i + 1) * 2 + 1, i + 1]];
@@ -175,6 +184,7 @@ export function podePor(k, x, z, r, n) { // devolve '' se pode ou o motivo
   if (p.t === 'borda') { if (S.par[i * 2 + r % 2] && S.par[i * 2 + r % 2].k === k) return 'Já tem'; const j = r % 2 ? i - 1 : i - W; if (p.par) { const X = r % 2 ? x : x + .5, Z = r % 2 ? z + .5 : z, a = alt(X, Z); return S.piso[i] || S.piso[j] || (a > .15 && a < 11) ? (dura(i) && dura(j) ? 'Tire a árvore ou pedra antes' : '') : a < 1 ? 'Aqui é água' : 'Alto demais'; } return chao(x, z) || (r % 2 ? chao(x - 1, z) : chao(x, z - 1)) ? '' : 'Terreno inclinado'; }
   if (p.t === 'piso') { if (S.piso[i] && S.piso[i].k === k) return 'Já tem'; if (occ[i] && !S.piso[i]) return 'Tem algo aqui'; if (S.pl[i]) return 'Tem planta aqui'; const hp = alt(x + .5, z + .5); return (chao(x, z) || (hp > .3 && hp < 5)) && !dura(i) ? '' : dura(i) ? 'Tire a árvore ou pedra antes' : 'Terreno inclinado'; }
   if (p.t === 'planta') { if ((S.piso[i] && S.piso[i].k !== 'canteiro') || occ[i] || tap[i] || S.pl[i] || cheio(i)) return 'Já tem algo aqui'; if (dura(i)) return 'Tire a árvore ou pedra antes'; return alt(x + .5, z + .5) > .75 && alt(x + .5, z + .5) < verdeAte(x, z) ? '' : 'Aqui a terra não presta'; }
+  if (k === 'caixaA') { const P = objEm(i); if (P && P[1] && P[1].k === 'peCaixa') return P[1].cx ? 'Já tem caixa aqui' : ''; }
   const [w, h] = dim({ k, r }); for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const X = x + a, Z = z + b, j = Z * W + X; if (!chao(X, Z)) return 'Terreno inclinado'; if (S.pl[j]) return 'Tem planta aqui'; if (cheio(j)) return 'Tem bloco aqui'; if (dura(j)) return 'Tire a árvore ou pedra antes'; if (p.plano || !p.s ? tap[j] : occ[j]) return 'Já tem algo aqui'; if (a && S.par[j * 2 + 1]) return 'Tem parede no meio'; if (b && S.par[j * 2]) return 'Tem parede no meio'; if (p.pisc && S.piso[j]) return 'Tire o piso antes'; if (p.pisc && viaC[j]) return 'Aqui é a estrada'; if (p.casa && S.piso[j]) return 'Isso fica fora de casa'; } return '';
 }
 const dura = i => { const n = natEm(i); return n && NAT[n.k].s; };
@@ -184,7 +194,7 @@ export const alturaPe = (x, z, h) => { const S = M.S; { const p = naPisc(x, z); 
 /* espalha a partir de uma casa sem atravessar parede nem bloco: serve para levantar do lado da cama, dentro do quarto. porta = 1 deixa passar por porta */
 export function semParede(i0, porta, f, max = 90, livre = null) { const S = M.S, pai = new Map([[i0, -1]]), l = [i0], muro = i => coluna(i).some(b => b[0] >= 0 && b[0] < 3), pas = e => !S.par[e] || PECAS[S.par[e].k].passa || (porta && PECAS[S.par[e].k].abre); for (let q = 0; q < l.length && q < max; q++) { const i = l[q]; if (f(i)) { const c = []; for (let j = i; j >= 0; j = pai.get(j)) c.unshift([j % W + .5, (j / W | 0) + .5]); return c; } for (const [j, e] of [[i - W, i * 2], [i + W, (i + W) * 2], [i - 1, i * 2 + 1], [i + 1, (i + 1) * 2 + 1]]) if (!pai.has(j) && pas(e) && !muro(j) && (!livre || livre(j))) { pai.set(j, i); l.push(j); } } return null; }
 // onde o corpo fica deitado: l = 1 é o outro lado da cama de casal
-export function leito(i, l) { const o = M.S.obj[i], [w, h] = dim(o), r = -(o.r || 0) * Math.PI / 2, s = o.k === 'camaC' || o.k === 'sofa' || o.k === 'rede' ? (l ? .5 : -.5) : 0; return [i % W + w / 2 + Math.cos(r) * s, (i / W | 0) + h / 2 - Math.sin(r) * s]; }
+export function leito(i, l) { const o = M.S.obj[i], [X, Z] = meioO(i, o), r = -(o.r || 0) * Math.PI / 2, s = o.k === 'camaC' || o.k === 'sofa' || o.k === 'rede' ? (l ? .5 : -.5) : 0; return [X + Math.cos(r) * s, Z - Math.sin(r) * s]; }
 export const ehCama = k => k === 'cama' || k === 'camaC';
 export const EDR = {}; // camas com o edredom por cima: EDR[cama] = até quando
 export function aoLado(i) { const c = semParede(i, 0, j => !occ[j] && !bate(j % W + .5, (j / W | 0) + .5, .27, 0)); return c && c[c.length - 1]; }

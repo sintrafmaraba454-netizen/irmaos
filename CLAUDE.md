@@ -24,6 +24,7 @@ Roda de graça no Cloudflare Workers. O servidor das salas é o `worker.js` (Dur
 - `public/js/gestos.js`: gestos com animação, sofá e rede, livros, coisas no chão (`S.cai`) e modelos da tela, bebedouro, parada e brinquedos.
 - `public/js/piscina.js`: água da piscina.
 - `public/js/onibus.js`: outras vilas, paradas, ônibus e passageiros.
+- `public/js/fazenda.js`: laço, bicho amarrado, terra arada, irrigação e formigas.
 - `public/js/pixels.js`: ícones em pixel dos botões, corações e ferramentas.
 - `public/js/tela.js`: menus, alavanca que aparece onde toca, botões, barra de 9 itens, modo construção (mira parada no meio, arrastar move a tela, botão Colocar) e carregamento. A tela fica sempre deitada: em pé, `cena.js` (`ajusta`) gira o `body`; use `C.ponto(toque)` para converter coordenadas.
 - `public/js/three.min.js`: biblioteca three.js 0.188.0 (não editar).
@@ -134,7 +135,7 @@ A ilha fica guardada no servidor e qualquer pessoa com o código entra quando qu
 `sv_sala_<código>` é a cópia da ilha no aparelho e `sv_ilhas` a lista com nome, modo e dia (`minhasIlhas()` em `tela.js`). Quem cria a ilha guarda `sv_chave_<código>` e a manda como subprotocolo do WebSocket; o servidor só apaga (`DELETE /sala/<código>`) com essa chave e sem ninguém dentro. Ilhas antigas não têm chave e saem só do aparelho.
 
 ## Colocar direto da mão
-Toda peça de `PECAS` é também um item `pc_<nome>`, igual aos bichos (`bi_`), pássaros (`av_`), moradores, veículos e blocos. Com um deles na mão, `miraMao()` em `tela.js` mostra o fantasma (`mO`), o botão de ataque vira Colocar (`poeDaMao()` em `jogo.js`) e `#bR` é o Girar (setas ←→ no controle). O modo construção (martelo) continua existindo. Na sobrevivência, `soMat` e `temB` conferem material. `GRUPOS` em `tela.js` são as divisões do inventário; não há quadrados vazios. Não existe mais voo por toque duplo na seta.
+Toda peça de `PECAS` é também um item `pc_<nome>`, igual aos bichos (`bi_`), pássaros (`av_`), moradores, veículos e blocos. Com um deles na mão, `miraMao()` em `tela.js` mostra o fantasma (`mO`), o botão de ataque vira Colocar (`poeDaMao()` em `jogo.js`) e `#bR` é o Girar (setas ←→ no controle). O modo construção (martelo) continua existindo. Na sobrevivência, `soMat` e `temB` conferem material. `GRUPOS` em `tela.js` são as divisões do inventário; não há quadrados vazios. No criativo, dois toques na seta de pular ligam o voo (`toqueDuplo`).
 
 ## Enfeites pequenos
 `enfeites.js`: `MO[k]` são os objetos pequenos (louça, higiene, enfeites, eletrônicos) e `grandes()` os móveis novos. Peça com `t: 'enf'` em `PECAS`; `par: 1` vai na parede. Ficam em `M.S.enf[id] = [k, x, y, z, giro]`, em qualquer ponto em cima de móvel ou chão; `caiEnf` cuida deles quando o móvel sai. Sem marcas reais nos rótulos.
@@ -173,3 +174,17 @@ Tudo que é elétrico funciona sempre. Placa solar, poste e fios são só enfeit
 
 ## Virar o celular
 `GIRO` em `carros.js` lê o sensor de movimento e vale como volante; a alavanca tem preferência. O iPhone pede permissão a cada abertura.
+
+## Relógio
+Um dia tem `DIA` = 960 segundos: `CLARO` = 680 de sol e 280 de noite. Use sempre `horaDe(S)` e `diaDe(S)` (`mundo.js`), nunca contas com `S.t`. `S.t0` é o acerto das ilhas feitas quando o dia tinha 600 segundos.
+
+## Móveis em qualquer ângulo
+`o.r` de um móvel pode ter fração (0,5 é 45 graus) e `o.d = [dx, dz]` é o desvio do meio da casa. Use `lado(o)` para saber o lado (0 a 3) e `meioO(i, o)` para o meio. O botão `#bS` alterna Solto e Encaixado (`sv_solto`); segurar Girar gira direto.
+
+## Fazenda
+- Laço: `S.bic[id].lc` é quem leva e `S.bic[id].am = [x, z, estaca]` é onde está amarrado; `preso()` move o bicho. Bicho solto laçado vira da ilha.
+- `tratorito` (`pe: 1`, a pessoa vai andando atrás) e `trator`: `ara` é o raio e `araz` o lugar da grade. `araTerra()` em `estrada.js` alisa e `S.sol` vira 2.
+- Irrigação: `rede()` liga bomba (perto de água doce ou poço), caixas e aspersores a até 26 m; os canos são só desenho. `regaTudo()` roda no dono da sala. `peCaixa` com `cx: 1` tem a caixa em cima.
+- Raças: `GAL` em `config.js` tem todas as galinhas e galos (teste com `GAL.has(k)`). Nome de bicho não pode terminar em `P` nem `L`: são os sufixos do pelo e do modelo distante.
+- `lagartixa`: `cacaLag()` faz o cachorro correr atrás.
+- Material `ram` balança com o vento: não use em móveis.

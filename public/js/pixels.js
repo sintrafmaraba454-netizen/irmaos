@@ -26,6 +26,8 @@ const DES = {
   fala: ['.XXXXXXXXXX.', 'XWWWWWWWWWWX', 'XWXXWXXWXXWX', 'XWXXWXXWXXWX', 'XWWWWWWWWWWX', '.XXXWWXXXXX.', '...XWX......', '...XX.......'],
   gira: ['....XXXX....', '..XXWWWWXX..', '.XWWXXXXWWX.', 'XWWX....XWWX', 'XWX......XWX', 'XXX..XXXXXWX', '.....XWWWWWX', '......XWWWX.', 'XWX....XWX..', 'XWWX....X...', '.XWWXXXXX...', '..XXWWWWX...', '....XXXXX...'],
   estilingue: ['.XX......XX.', 'XMMX....XMMX', 'XMMGGGGGGMMX', 'XMMX.XX.XMMX', '.XMMXSsXMMX.', '..XMMXXMMX..', '...XMMMMX...', '....XMMX....', '....XMMX....', '....XMMX....', '....XmmX....', '.....XX.....'],
+  alvo: ['.....XX.....', '....XWWX....', '.....XX.....', '...XXXXXX...', '.X.XSSSSX.X.', 'XWXXSBBSXXWX', 'XWXXSBBSXXWX', '.X.XSSSSX.X.', '...XXXXXX...', '.....XX.....', '....XWWX....', '.....XX.....'],
+  laco: ['...XXXXXX...', '..XCCCCCCX..', '.XCXXXXXXCX.', 'XCX......XCX', 'XCX......XCX', 'XCX......XCX', '.XCXXXXXXCX.', '..XCCCCCOX..', '...XXXXXOX..', '.......XCX..', '......XCX...', '.....XXX....'],
   piao: ['.....XX.....', '....XMMX....', '...XGGGGX...', '..XRRRRRRX..', '..XWWWWWWX..', '..XBBBBBBX..', '...XMMMMX...', '...XMMMmX...', '....XMmX....', '.....XX.....', '.....SS.....', '.....s......'],
   mic: ['....XXX....', '...XWWWX...', '...XWWWX...', '...XWWWX...', '.X.XWWWX.X.', '.X.XWWWX.X.', '.X..XXX..X.', '..X.....X..', '...XXXXX...', '.....X.....', '...XXXXX...'],
   obra: ['..XXXXXXX...', '.XSSSSSSSX..', 'XSSWSSSSssX.', 'XssssssssX..', '.XXXXMMXX...', '....XMMX....', '....XMMX....', '....XMMX....', '....XMMX....', '....XmmX....', '.....XX.....'],

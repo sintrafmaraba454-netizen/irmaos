@@ -3,7 +3,7 @@
    S.fam[pessoa] = { p: par }. Morador: vi da vila, em emprego, cm vaga da cama, fe ferido, par, pais, nas quando nasceu, be berço, ap aparência puxada dos pais.
    Só o dono da sala decide; os outros recebem tudo pelas tabelas e pelas mensagens de sempre. */
 import { W, CHAO, PECAS, MORADORES, VILA } from './config.js';
-import { M, clamp, hash, alt, natEm, occ, dim, aoLado, leito, ehCama, EDR, semParede, refaz, rel, comodo, podePor, coluna } from './mundo.js';
+import { M, clamp, hash, alt, natEm, occ, dim, aoLado, leito, ehCama, EDR, semParede, refaz, rel, comodo, podePor, coluna, horaDe, meioO } from './mundo.js';
 import { VIASM, NVILA, foraDe } from './cidade.js';
 import { nivela, pinta } from './estrada.js';
 import { gira, podePronta, tamPronta, limpaTerreno } from './prontas.js';
@@ -35,7 +35,7 @@ export function fazVila() { // chamada uma vez por ilha, por quem abriu o mundo
 // banheiro da vila, perto da pracinha. Entra também nas ilhas que já tinham a vila
 function banheiroVila() { const S = M.S, v = S.vila, L = []; v.b = 1; for (const [z0, z1, r] of [[317, 328, 2], [284, 299, 0]]) for (let z = z0; z < z1; z++) for (let x = 358; x < 410; x++) L.push([Math.hypot(x + 2 - 392, z + 2 - 311), x, z, r]); L.sort((a, b) => a[0] - b[0]); for (const [, x, z, r] of L) { if (podePronta('banheiroP', x, z, r)) continue; const [w, h] = tamPronta('banheiroP', r); limpaTerreno(x, z, w, h); const p = gira('banheiroP', x, z, r); for (const T of ['piso', 'par', 'blo', 'obj', 'pl']) for (const [i, o] of p[T]) if (S[T][i] == null) S[T][i] = o; refaz(); sujo.nat = sujo.pecas = 1; return; } }
 const pessoaDe = id => id === K.eu.id ? K.eu : K.J.outros[id] && K.J.outros[id].x != null ? K.J.outros[id] : null;
-const dia = () => Math.floor((M.S.t / 25 + 2) / 24); // vira às 6 da manhã
+const dia = () => (horaDe(M.S), Math.floor((M.S.t - M.S.t0 - 21) / 960)); // vira às 6 da manhã
 
 /* ---- aparência e crescimento ---- */
 const DIAS = [1, 4, 8]; // bebê até 1 dia, criança até 4, jovem até 8, depois adulto

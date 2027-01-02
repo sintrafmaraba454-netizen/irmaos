@@ -2,7 +2,7 @@
    sinuca em três dimensões, músicos tocando e as câmeras. As regras ficam em jogos.js. Nada daqui é salvo. */
 import * as THREE from './three.min.js';
 import { W, CHAO } from './config.js';
-import { M, alt, dim, clamp, raioB, alturaPe, bate } from './mundo.js';
+import { M, alt, dim, clamp, raioB, alturaPe, bate, meioO } from './mundo.js';
 import { Mod, loft, cx, cil, KD, tempo, partes } from './modelos.js';
 import { cena, vista, tv, sujo } from './cena.js';
 import { K } from './carros.js';
